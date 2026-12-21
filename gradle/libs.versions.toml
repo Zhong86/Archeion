@@ -2,7 +2,7 @@
 # Before bumping a runtime library, check that its minSdk is still <= 24;
 # the manifest merger fails the build if it is not.
 [versions]
-agp = "9.5.3"
+agp = "9.4.1"
 coreKtx = "1.20.0"
 appcompat = "1.8.0"
 activityKtx = "1.13.1"

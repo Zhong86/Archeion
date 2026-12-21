@@ -5,7 +5,7 @@ An offline e-book reader for Android 7.0+ (API 24) that reads **EPUB**, **PDF** 
 ## Open and run
 
 1. In Android Studio, choose **File › Open** and select this folder. Gradle syncs using the
-   wrapper (Gradle 9.9.4, Android Gradle Plugin 9.5.3, JDK 17+).
+   wrapper (Gradle 9.9.4, Android Gradle Plugin 9.4.1, JDK 17+).
 2. Create an emulator with **API 24** (Android 7.0) in Device Manager, or plug in a device.
 3. Run the `app` configuration.
 4. Tap **Import** and pick EPUB, PDF or DOCX files. To get files onto an emulator, drag them
