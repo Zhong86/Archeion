@@ -2,10 +2,12 @@ package com.archeion.reader.domain
 
 enum class ReaderTheme(val background: Int, val foreground: Int, val link: Int) {
     /** The book's own colours, on white. */
-    ORIGINAL(0xFFFFFFFF.toInt(), 0xFF1A1A1A.toInt(), 0xFF1A5FB4.toInt()),
-    LIGHT(0xFFFFFFFF.toInt(), 0xFF1A1A1A.toInt(), 0xFF1A5FB4.toInt()),
+    ORIGINAL(0xFFFFFFFF.toInt(), 0xFF1A1A1A.toInt(), 0xFF6D28D9.toInt()),
+    LIGHT(0xFFFFFFFF.toInt(), 0xFF0F172A.toInt(), 0xFF6D28D9.toInt()),
     SEPIA(0xFFF4ECD8.toInt(), 0xFF5B4636.toInt(), 0xFF8A4B08.toInt()),
-    DARK(0xFF121212.toInt(), 0xFFD0D0D0.toInt(), 0xFF8AB4F8.toInt()),
+
+    /** Violet night, matching the app's dark theme. */
+    DARK(0xFF110D1C.toInt(), 0xFFE6E1F2.toInt(), 0xFFC4B5FD.toInt()),
 }
 
 enum class ReaderMargin(val horizontalPx: Int, val verticalPx: Int) {

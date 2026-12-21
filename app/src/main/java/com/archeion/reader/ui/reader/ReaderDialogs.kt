@@ -3,7 +3,6 @@ package com.archeion.reader.ui.reader
 import android.content.Context
 import android.view.LayoutInflater
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import com.archeion.reader.R
 import com.archeion.reader.data.prefs.ReaderSettingsStore
 import com.archeion.reader.databinding.DialogReaderSettingsBinding
@@ -12,6 +11,8 @@ import com.archeion.reader.domain.Highlight
 import com.archeion.reader.domain.ReaderMargin
 import com.archeion.reader.domain.ReaderSettings
 import com.archeion.reader.domain.ReaderTheme
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /** Dialogs shared by the PDF and web readers. */
 object ReaderDialogs {
@@ -26,11 +27,11 @@ object ReaderDialogs {
             Toast.makeText(context, R.string.no_bookmarks, Toast.LENGTH_SHORT).show()
             return
         }
-        AlertDialog.Builder(context)
+        MaterialAlertDialogBuilder(context)
             .setTitle(R.string.action_bookmarks)
             .setItems(bookmarks.map { it.label }.toTypedArray()) { _, which ->
                 val bookmark = bookmarks[which]
-                AlertDialog.Builder(context)
+                MaterialAlertDialogBuilder(context)
                     .setTitle(bookmark.label)
                     .setPositiveButton(R.string.go_to) { _, _ -> onOpen(bookmark) }
                     .setNegativeButton(R.string.delete) { _, _ -> onDelete(bookmark) }
@@ -46,14 +47,14 @@ object ReaderDialogs {
             return
         }
         val labels = highlights.map { snippet(it.text) }.toTypedArray()
-        AlertDialog.Builder(context)
+        MaterialAlertDialogBuilder(context)
             .setTitle(R.string.action_highlights)
             .setItems(labels) { _, which -> onOpen(highlights[which]) }
             .show()
     }
 
     fun confirmRemoveHighlight(context: Context, highlight: Highlight, onRemove: () -> Unit) {
-        AlertDialog.Builder(context)
+        MaterialAlertDialogBuilder(context)
             .setTitle(R.string.remove_highlight)
             .setMessage(snippet(highlight.text))
             .setPositiveButton(R.string.delete_confirm) { _, _ -> onRemove() }
@@ -61,7 +62,7 @@ object ReaderDialogs {
             .show()
     }
 
-    /** Settings apply as soon as they change, so the dialog only needs a Close button. */
+    /** A bottom sheet over the page: settings apply as they change, so you see the result live. */
     fun settings(context: Context, store: ReaderSettingsStore) {
         val binding = DialogReaderSettingsBinding.inflate(LayoutInflater.from(context))
         val themeIds = mapOf(
@@ -92,20 +93,19 @@ object ReaderDialogs {
             store.update { it.copy(fontScale = it.fontScale + ReaderSettings.FONT_SCALE_STEP) }
             render(store.settings.value)
         }
-        binding.themeGroup.setOnCheckedChangeListener { _, id ->
-            val theme = themeIds.entries.firstOrNull { it.value == id }?.key ?: return@setOnCheckedChangeListener
+        binding.themeGroup.setOnCheckedStateChangeListener { _, ids ->
+            val theme = themeIds.entries.firstOrNull { it.value in ids }?.key ?: return@setOnCheckedStateChangeListener
             store.update { it.copy(theme = theme) }
         }
-        binding.marginGroup.setOnCheckedChangeListener { _, id ->
-            val margin = marginIds.entries.firstOrNull { it.value == id }?.key ?: return@setOnCheckedChangeListener
+        binding.marginGroup.setOnCheckedStateChangeListener { _, ids ->
+            val margin = marginIds.entries.firstOrNull { it.value in ids }?.key ?: return@setOnCheckedStateChangeListener
             store.update { it.copy(margin = margin) }
         }
 
-        AlertDialog.Builder(context)
-            .setTitle(R.string.action_settings)
-            .setView(binding.root)
-            .setPositiveButton(R.string.close, null)
-            .show()
+        BottomSheetDialog(context).apply {
+            setContentView(binding.root)
+            show()
+        }
     }
 
     private fun snippet(text: String): String {

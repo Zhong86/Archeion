@@ -2,7 +2,21 @@
 <resources>
     <string name="app_name">Archeion</string>
     <string name="action_import">Import</string>
-    <string name="library_empty">No books yet.\nTap Import to add EPUB, PDF or DOCX files.</string>
+    <string name="library_empty_title">Your library is empty</string>
+    <string name="library_empty_body">Import EPUB, PDF or DOCX files from your phone to start reading.</string>
+    <string name="import_books">Import books</string>
+    <plurals name="book_count">
+        <item quantity="one">%d book</item>
+        <item quantity="other">%d books</item>
+    </plurals>
+    <string name="progress_new">New</string>
+    <string name="progress_done">Finished</string>
+    <string name="book_more_options">More options for %1$s</string>
+    <string name="book_more_options_generic">More options</string>
+    <string name="book_description">%1$s by %2$s, %3$s, %4$s</string>
+    <string name="action_remove">Remove from library</string>
+    <string name="action_dark_mode">Switch to dark mode</string>
+    <string name="action_light_mode">Switch to light mode</string>
     <string name="import_result">Imported %1$d, skipped %2$d</string>
     <string name="import_failed">Could not import %1$s</string>
     <string name="delete_title">Remove book?</string>
@@ -27,14 +41,13 @@
     <string name="remove_highlight">Remove highlight?</string>
     <string name="go_to">Go to</string>
     <string name="delete">Delete</string>
-    <string name="close">Close</string>
     <string name="percent">%1$d%%</string>
     <string name="bookmark_page">Page %1$d</string>
     <string name="bookmark_chapter">%1$s · %2$d%%</string>
     <string name="chapter_number">Chapter %1$d</string>
     <string name="settings_font_size">Font size</string>
-    <string name="settings_font_smaller">A−</string>
-    <string name="settings_font_larger">A+</string>
+    <string name="settings_font_smaller_description">Smaller text</string>
+    <string name="settings_font_larger_description">Larger text</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_margins">Margins</string>
     <string name="theme_original">Publisher</string>

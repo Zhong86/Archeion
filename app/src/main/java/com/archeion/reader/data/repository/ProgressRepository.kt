@@ -24,12 +24,14 @@ class ProgressRepository(private val db: ArcheionDb) {
         }
     }
 
-    suspend fun save(bookId: Long, locator: Locator) = withContext(Dispatchers.IO) {
+    /** [total] is the number of pages (PDF) or chapters (EPUB/DOCX), used for overall progress. */
+    suspend fun save(bookId: Long, locator: Locator, total: Int) = withContext(Dispatchers.IO) {
         val values = ContentValues().apply {
             put("book_id", bookId)
             put("position", locator.index)
             put("progression", locator.progression.coerceIn(0f, 1f))
             put("href", locator.href)
+            put("total", total)
             put("updated_at", System.currentTimeMillis())
         }
         db.writableDatabase.insertWithOnConflict(

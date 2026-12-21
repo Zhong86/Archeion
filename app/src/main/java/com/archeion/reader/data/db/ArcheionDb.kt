@@ -87,10 +87,14 @@ class ArcheionDb(context: Context) :
             )
             db.execSQL("CREATE INDEX highlights_book_href ON highlights(book_id, href)")
         }
+        if (from < 4 && to >= 4) {
+            // Pages (PDF) or chapters (EPUB/DOCX) in the book, so the library can show progress.
+            db.execSQL("ALTER TABLE reading_progress ADD COLUMN total INTEGER NOT NULL DEFAULT 0")
+        }
     }
 
     companion object {
         const val NAME = "archeion.db"
-        const val VERSION = 3
+        const val VERSION = 4
     }
 }

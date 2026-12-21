@@ -14,7 +14,7 @@ class ReaderSettingsTest {
         val json = ReaderSettings(130, ReaderTheme.DARK, ReaderMargin.WIDE).toStyleJson()
         assertEquals(
             """{"font-scale":"130%","margin-x":"36px","margin-y":"40px",""" +
-                """"bg":"#121212","fg":"#D0D0D0","link":"#8AB4F8","theme":"dark"}""",
+                """"bg":"#110D1C","fg":"#E6E1F2","link":"#C4B5FD","theme":"dark"}""",
             json,
         )
     }

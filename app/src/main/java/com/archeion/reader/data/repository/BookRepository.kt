@@ -68,12 +68,27 @@ class BookRepository(private val db: ArcheionDb) {
     }
 
     private fun queryAll(): List<Book> =
-        db.readableDatabase.query(
-            "books", null, null, null, null, null,
-            "COALESCE(last_opened_at, added_at) DESC",
+        db.readableDatabase.rawQuery(
+            """
+            SELECT b.*, p.position AS p_position, p.progression AS p_progression, p.total AS p_total
+            FROM books b LEFT JOIN reading_progress p ON p.book_id = b.id
+            ORDER BY COALESCE(b.last_opened_at, b.added_at) DESC
+            """.trimIndent(),
+            null,
         ).use { cursor ->
-            buildList { while (cursor.moveToNext()) add(cursor.toBook()) }
+            buildList { while (cursor.moveToNext()) add(cursor.toBook().copy(progress = cursor.progress())) }
         }
+
+    /** Overall progress from the joined reading_progress row: (position + progression) / total. */
+    private fun Cursor.progress(): Float? {
+        val totalIndex = getColumnIndexOrThrow("p_total")
+        if (isNull(totalIndex)) return null
+        val total = getInt(totalIndex)
+        if (total <= 0) return 0f
+        val position = getInt(getColumnIndexOrThrow("p_position"))
+        val progression = getFloat(getColumnIndexOrThrow("p_progression"))
+        return ((position + progression) / total).coerceIn(0f, 1f)
+    }
 
     private fun Cursor.toBook(): Book {
         fun str(name: String) = getString(getColumnIndexOrThrow(name))

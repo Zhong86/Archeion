@@ -20,6 +20,8 @@ data class Book(
     val contentHash: String,
     val addedAt: Long,
     val lastOpenedAt: Long?,
+    /** 0..1 through the book, or null if it has never been opened. */
+    val progress: Float? = null,
 )
 
 /** A book that has been parsed but not yet stored in the database. */

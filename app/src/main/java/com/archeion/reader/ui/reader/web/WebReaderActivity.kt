@@ -15,7 +15,6 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -30,6 +29,7 @@ import com.archeion.reader.domain.ReaderSettings
 import com.archeion.reader.format.web.WebPublication
 import com.archeion.reader.ui.reader.ReaderDialogs
 import com.archeion.reader.ui.reader.ReaderLauncher
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -230,7 +230,7 @@ class WebReaderActivity : AppCompatActivity() {
             return
         }
         val labels = pub.toc.map { "    ".repeat(it.depth.coerceAtMost(4)) + it.title }.toTypedArray()
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle(R.string.action_contents)
             .setItems(labels) { _, which ->
                 val entry = pub.toc[which]
@@ -339,7 +339,11 @@ class WebReaderActivity : AppCompatActivity() {
         super.onPause()
         val id = book?.id ?: return
         val locator = currentLocator() ?: return
-        container.appScope.launch { container.progress.save(id, locator) }
+        val total = publication?.spine?.size ?: return
+        container.appScope.launch {
+            container.progress.save(id, locator, total)
+            container.books.refresh()
+        }
     }
 
     override fun onDestroy() {

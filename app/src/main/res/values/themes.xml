@@ -1,9 +1,94 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Archeion" parent="Theme.AppCompat.DayNight.DarkActionBar" />
+
+    <style name="Base.Theme.Archeion" parent="Theme.Material3.DayNight">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+        <item name="colorPrimaryContainer">@color/primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/on_primary_container</item>
+        <item name="colorSecondary">@color/secondary</item>
+        <item name="colorOnSecondary">@color/on_secondary</item>
+        <item name="colorSecondaryContainer">@color/secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/on_secondary_container</item>
+        <item name="android:colorBackground">@color/background</item>
+        <item name="colorOnBackground">@color/on_background</item>
+        <item name="colorSurface">@color/background</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorSurfaceVariant">@color/surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/on_surface_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/surface</item>
+        <item name="colorSurfaceContainerLow">@color/surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_container_highest</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorOutlineVariant">@color/outline_variant</item>
+        <item name="colorError">@color/error</item>
+        <item name="colorOnError">@color/on_error</item>
+
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
+
+        <item name="actionBarStyle">@style/Widget.Archeion.ActionBar</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Archeion.Dialog</item>
+    </style>
+
+    <!-- Android 7–8.0 can't darken navigation bar icons, so the bar keeps its default there. -->
+    <style name="Theme.Archeion" parent="Base.Theme.Archeion" />
+
+    <style name="Widget.Archeion.ActionBar" parent="Widget.Material3.ActionBar.Solid">
+        <item name="background">@color/background</item>
+        <item name="elevation">0dp</item>
+        <item name="titleTextStyle">@style/TextAppearance.Archeion.AppBarTitle</item>
+    </style>
+
+    <style name="TextAppearance.Archeion.AppBarTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/on_surface</item>
+    </style>
+
+    <style name="ThemeOverlay.Archeion.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Material3.Corner.ExtraLarge</item>
+    </style>
 
     <!-- The action bar floats over the page so showing it doesn't re-paginate the book. -->
     <style name="Theme.Archeion.Reader">
         <item name="windowActionBarOverlay">true</item>
+        <item name="actionBarStyle">@style/Widget.Archeion.ActionBar.Reader</item>
     </style>
+
+    <style name="Widget.Archeion.ActionBar.Reader">
+        <item name="background">@color/reader_bar</item>
+        <item name="elevation">2dp</item>
+    </style>
+
+    <!-- Book titles use the system serif; everything else stays sans-serif. -->
+    <style name="TextAppearance.Archeion.BookTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.Archeion.Meta" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="TextAppearance.Archeion.Label" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Widget.Archeion.SectionLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">20dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Archeion.Label</item>
+    </style>
+
+    <style name="ShapeAppearance.Archeion.Cover" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
+    </style>
+
 </resources>

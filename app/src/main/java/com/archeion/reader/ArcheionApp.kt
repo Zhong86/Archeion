@@ -3,6 +3,7 @@ package com.archeion.reader
 import android.app.Application
 import com.archeion.reader.data.db.ArcheionDb
 import com.archeion.reader.data.files.BookStorage
+import com.archeion.reader.data.prefs.AppThemeStore
 import com.archeion.reader.data.prefs.ReaderSettingsStore
 import com.archeion.reader.data.repository.AnnotationRepository
 import com.archeion.reader.data.repository.BookRepository
@@ -23,6 +24,7 @@ class AppContainer(app: Application) {
     val progress = ProgressRepository(db)
     val annotations = AnnotationRepository(db)
     val readerSettings = ReaderSettingsStore(app)
+    val appTheme = AppThemeStore(app)
     val importBooks = ImportBooks(storage, books)
 }
 
@@ -33,5 +35,6 @@ class ArcheionApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        container.appTheme.apply()
     }
 }

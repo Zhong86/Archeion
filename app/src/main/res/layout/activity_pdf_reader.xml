@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FF424242">
+    android:background="@color/pdf_backdrop">
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/pages"
@@ -15,25 +15,27 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
         android:layout_marginBottom="16dp"
-        android:background="#AA000000"
+        android:background="@drawable/bg_pill"
+        android:elevation="2dp"
         android:paddingLeft="12dp"
         android:paddingTop="4dp"
         android:paddingRight="12dp"
         android:paddingBottom="4dp"
-        android:textColor="#FFFFFFFF"
-        android:textSize="13sp" />
+        android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+        android:textColor="?attr/colorOnPrimaryContainer" />
 
     <com.archeion.reader.ui.reader.ZoomImageView
         android:id="@+id/zoomView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#FF212121"
+        android:background="@color/pdf_backdrop"
         android:visibility="gone" />
 
-    <ProgressBar
+    <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/loading"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center" />
+        android:layout_gravity="center"
+        android:indeterminate="true" />
 
 </FrameLayout>

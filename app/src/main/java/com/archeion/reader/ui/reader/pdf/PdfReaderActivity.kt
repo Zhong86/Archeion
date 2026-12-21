@@ -171,7 +171,11 @@ class PdfReaderActivity : AppCompatActivity() {
         super.onPause()
         val id = book?.id ?: return
         val locator = currentLocator() ?: return
-        container.appScope.launch { container.progress.save(id, locator) }
+        val total = document?.pageCount ?: return
+        container.appScope.launch {
+            container.progress.save(id, locator, total)
+            container.books.refresh()
+        }
     }
 
     override fun onDestroy() {

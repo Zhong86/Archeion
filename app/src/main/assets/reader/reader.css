@@ -9,7 +9,7 @@
     --arch-font-scale: 100%;
     --arch-bg: #ffffff;
     --arch-fg: #1a1a1a;
-    --arch-link: #1a5fb4;
+    --arch-link: #6d28d9;
 
     box-sizing: border-box !important;
     width: 100vw !important;
@@ -64,15 +64,15 @@ pre {
 
 /* Specific enough to beat the themed "body *" reset above. */
 :root body mark.arch-hl[data-arch-hl] {
-    background-color: rgba(255, 213, 79, 0.55) !important;
+    background-color: rgba(139, 92, 246, 0.24) !important;
     color: inherit !important;
     border-radius: 2px;
 }
 
 :root[data-arch-theme="dark"] body mark.arch-hl[data-arch-hl] {
-    background-color: rgba(255, 193, 7, 0.35) !important;
+    background-color: rgba(167, 139, 250, 0.32) !important;
 }
 
 ::selection {
-    background: rgba(255, 213, 79, 0.6);
+    background: rgba(139, 92, 246, 0.35);
 }
