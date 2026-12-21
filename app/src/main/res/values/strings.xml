@@ -13,4 +13,8 @@
     <string name="open_failed">Could not open this book</string>
     <string name="page_indicator">%1$d / %2$d</string>
     <string name="format_not_ready">%1$s reading is not available yet</string>
+    <string name="action_contents">Contents</string>
+    <string name="no_contents">This book has no table of contents</string>
+    <string name="chapter_indicator">%1$d/%2$d · %3$d/%4$d</string>
+    <string name="external_link_failed">No app can open this link</string>
 </resources>

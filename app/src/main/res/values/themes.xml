@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Archeion" parent="Theme.AppCompat.DayNight.DarkActionBar" />
+
+    <!-- The action bar floats over the page so showing it doesn't re-paginate the book. -->
+    <style name="Theme.Archeion.Reader">
+        <item name="windowActionBarOverlay">true</item>
+    </style>
 </resources>

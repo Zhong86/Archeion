@@ -23,6 +23,12 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.reader.web.WebReaderActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
+            android:exported="false"
+            android:theme="@style/Theme.Archeion.Reader" />
+
     </application>
 
 </manifest>

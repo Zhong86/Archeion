@@ -1,0 +1,67 @@
+/*
+ * Injected after a book's own styles. Lays each document out as horizontal pages using
+ * CSS multi-column (supported long before Chromium 119, the newest WebView on Android 7).
+ * Theme and size come from variables the app sets on :root.
+ */
+:root {
+    --arch-margin-x: 20px;
+    --arch-margin-y: 28px;
+    --arch-font-scale: 100%;
+    --arch-bg: #ffffff;
+    --arch-fg: #1a1a1a;
+    --arch-link: #1a5fb4;
+
+    box-sizing: border-box !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: var(--arch-margin-y) var(--arch-margin-x) !important;
+    column-width: calc(100vw - 2 * var(--arch-margin-x)) !important;
+    column-gap: calc(2 * var(--arch-margin-x)) !important;
+    column-fill: auto !important;
+    overflow: hidden !important;
+    font-size: var(--arch-font-scale) !important;
+    background-color: var(--arch-bg) !important;
+    -webkit-text-size-adjust: none;
+}
+
+body {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    overflow: visible !important;
+    background: transparent !important;
+}
+
+:root[data-arch-theme] body,
+:root[data-arch-theme] body * {
+    color: var(--arch-fg) !important;
+    background-color: transparent !important;
+    border-color: currentColor;
+}
+
+:root[data-arch-theme] a,
+:root[data-arch-theme] a * {
+    color: var(--arch-link) !important;
+}
+
+img, svg, video {
+    max-width: 100% !important;
+    max-height: calc(100vh - 2 * var(--arch-margin-y)) !important;
+    object-fit: contain;
+    box-sizing: border-box;
+}
+
+img, svg, figure, table {
+    break-inside: avoid;
+}
+
+pre {
+    white-space: pre-wrap !important;
+}
+
+::selection {
+    background: rgba(255, 213, 79, 0.6);
+}
