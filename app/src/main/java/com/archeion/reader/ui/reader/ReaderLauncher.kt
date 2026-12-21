@@ -12,11 +12,10 @@ object ReaderLauncher {
 
     const val EXTRA_BOOK_ID = "book_id"
 
-    fun intentFor(context: Context, book: Book): Intent? {
+    fun intentFor(context: Context, book: Book): Intent {
         val target = when (book.format) {
             BookFormat.PDF -> PdfReaderActivity::class.java
-            BookFormat.EPUB -> WebReaderActivity::class.java
-            BookFormat.DOCX -> return null
+            BookFormat.EPUB, BookFormat.DOCX -> WebReaderActivity::class.java
         }
         return Intent(context, target).putExtra(EXTRA_BOOK_ID, book.id)
     }

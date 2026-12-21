@@ -90,14 +90,7 @@ class LibraryActivity : AppCompatActivity() {
     }
 
     private fun openBook(book: Book) {
-        val intent = ReaderLauncher.intentFor(this, book)
-        if (intent == null) {
-            Toast.makeText(
-                this, getString(R.string.format_not_ready, book.format.label), Toast.LENGTH_SHORT,
-            ).show()
-            return
-        }
-        startActivity(intent)
+        startActivity(ReaderLauncher.intentFor(this, book))
     }
 
     private fun confirmDelete(book: Book) {

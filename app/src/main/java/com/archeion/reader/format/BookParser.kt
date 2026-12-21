@@ -1,6 +1,7 @@
 package com.archeion.reader.format
 
 import com.archeion.reader.domain.BookFormat
+import com.archeion.reader.format.docx.DocxParser
 import com.archeion.reader.format.epub.EpubParser
 import com.archeion.reader.format.pdf.PdfParser
 import java.io.File
@@ -17,15 +18,10 @@ interface BookParser {
     fun parse(file: File, fallbackTitle: String): BookMetadata
 }
 
-/** Used for any format that has no richer parser yet: the title comes from the file name. */
-object FileNameParser : BookParser {
-    override fun parse(file: File, fallbackTitle: String) = BookMetadata(title = fallbackTitle)
-}
-
 object BookParsers {
     fun forFormat(format: BookFormat): BookParser = when (format) {
         BookFormat.PDF -> PdfParser
         BookFormat.EPUB -> EpubParser
-        BookFormat.DOCX -> FileNameParser
+        BookFormat.DOCX -> DocxParser
     }
 }
