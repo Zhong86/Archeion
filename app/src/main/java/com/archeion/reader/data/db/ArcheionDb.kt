@@ -41,10 +41,23 @@ class ArcheionDb(context: Context) :
                 """.trimIndent(),
             )
         }
+        if (from < 2 && to >= 2) {
+            db.execSQL(
+                """
+                CREATE TABLE reading_progress (
+                    book_id INTEGER PRIMARY KEY REFERENCES books(id) ON DELETE CASCADE,
+                    position INTEGER NOT NULL,
+                    progression REAL NOT NULL,
+                    href TEXT,
+                    updated_at INTEGER NOT NULL
+                )
+                """.trimIndent(),
+            )
+        }
     }
 
     companion object {
         const val NAME = "archeion.db"
-        const val VERSION = 1
+        const val VERSION = 2
     }
 }

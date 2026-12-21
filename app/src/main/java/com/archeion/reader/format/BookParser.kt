@@ -1,6 +1,7 @@
 package com.archeion.reader.format
 
 import com.archeion.reader.domain.BookFormat
+import com.archeion.reader.format.pdf.PdfParser
 import java.io.File
 
 class BookMetadata(
@@ -22,6 +23,7 @@ object FileNameParser : BookParser {
 
 object BookParsers {
     fun forFormat(format: BookFormat): BookParser = when (format) {
-        BookFormat.EPUB, BookFormat.PDF, BookFormat.DOCX -> FileNameParser
+        BookFormat.PDF -> PdfParser
+        BookFormat.EPUB, BookFormat.DOCX -> FileNameParser
     }
 }

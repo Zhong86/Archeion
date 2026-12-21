@@ -11,4 +11,6 @@
     <string name="cancel">Cancel</string>
     <string name="unknown_author">Unknown author</string>
     <string name="open_failed">Could not open this book</string>
+    <string name="page_indicator">%1$d / %2$d</string>
+    <string name="format_not_ready">%1$s reading is not available yet</string>
 </resources>

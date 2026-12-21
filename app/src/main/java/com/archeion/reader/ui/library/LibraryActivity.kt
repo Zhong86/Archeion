@@ -18,6 +18,7 @@ import com.archeion.reader.ArcheionApp
 import com.archeion.reader.R
 import com.archeion.reader.databinding.ActivityLibraryBinding
 import com.archeion.reader.domain.Book
+import com.archeion.reader.ui.reader.ReaderLauncher
 import kotlinx.coroutines.launch
 
 class LibraryActivity : AppCompatActivity() {
@@ -89,8 +90,14 @@ class LibraryActivity : AppCompatActivity() {
     }
 
     private fun openBook(book: Book) {
-        // The reader screens arrive in the next steps.
-        Toast.makeText(this, book.title, Toast.LENGTH_SHORT).show()
+        val intent = ReaderLauncher.intentFor(this, book)
+        if (intent == null) {
+            Toast.makeText(
+                this, getString(R.string.format_not_ready, book.format.label), Toast.LENGTH_SHORT,
+            ).show()
+            return
+        }
+        startActivity(intent)
     }
 
     private fun confirmDelete(book: Book) {
