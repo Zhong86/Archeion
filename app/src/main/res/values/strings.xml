@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Archeion</string>
+    <string name="action_import">Import</string>
+    <string name="library_empty">No books yet.\nTap Import to add EPUB, PDF or DOCX files.</string>
+    <string name="import_result">Imported %1$d, skipped %2$d</string>
+    <string name="import_failed">Could not import %1$s</string>
+    <string name="delete_title">Remove book?</string>
+    <string name="delete_message">\"%1$s\" will be removed from your library.</string>
+    <string name="delete_confirm">Remove</string>
+    <string name="cancel">Cancel</string>
+    <string name="unknown_author">Unknown author</string>
+    <string name="open_failed">Could not open this book</string>
+</resources>
