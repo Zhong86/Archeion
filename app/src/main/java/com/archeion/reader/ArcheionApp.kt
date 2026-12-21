@@ -3,6 +3,8 @@ package com.archeion.reader
 import android.app.Application
 import com.archeion.reader.data.db.ArcheionDb
 import com.archeion.reader.data.files.BookStorage
+import com.archeion.reader.data.prefs.ReaderSettingsStore
+import com.archeion.reader.data.repository.AnnotationRepository
 import com.archeion.reader.data.repository.BookRepository
 import com.archeion.reader.data.repository.ProgressRepository
 import com.archeion.reader.domain.ImportBooks
@@ -19,6 +21,8 @@ class AppContainer(app: Application) {
     val storage = BookStorage(app.filesDir, app.contentResolver)
     val books = BookRepository(db)
     val progress = ProgressRepository(db)
+    val annotations = AnnotationRepository(db)
+    val readerSettings = ReaderSettingsStore(app)
     val importBooks = ImportBooks(storage, books)
 }
 

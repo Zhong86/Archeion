@@ -1,6 +1,8 @@
 package com.archeion.reader.ui.reader.pdf
 
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -14,6 +16,7 @@ import com.archeion.reader.databinding.ActivityPdfReaderBinding
 import com.archeion.reader.domain.Book
 import com.archeion.reader.domain.Locator
 import com.archeion.reader.format.pdf.PdfDocument
+import com.archeion.reader.ui.reader.ReaderDialogs
 import com.archeion.reader.ui.reader.ReaderLauncher
 import java.io.File
 import kotlinx.coroutines.Job
@@ -127,6 +130,41 @@ class PdfReaderActivity : AppCompatActivity() {
         binding.zoomView.visibility = View.GONE
         binding.zoomView.setImageDrawable(null)
         closeZoom.isEnabled = false
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.pdf_reader_menu, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.action_add_bookmark -> addBookmark()
+            R.id.action_bookmarks -> showBookmarks()
+            else -> return super.onOptionsItemSelected(item)
+        }
+        return true
+    }
+
+    private fun addBookmark() {
+        val id = book?.id ?: return
+        val locator = currentLocator() ?: return
+        lifecycleScope.launch {
+            container.annotations.addBookmark(id, locator, getString(R.string.bookmark_page, locator.index + 1))
+            Toast.makeText(this@PdfReaderActivity, R.string.bookmark_added, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showBookmarks() {
+        val id = book?.id ?: return
+        lifecycleScope.launch {
+            ReaderDialogs.bookmarks(
+                this@PdfReaderActivity,
+                container.annotations.bookmarks(id),
+                onOpen = { restore(it.locator) },
+                onDelete = { b -> lifecycleScope.launch { container.annotations.deleteBookmark(b.id) } },
+            )
+        }
     }
 
     override fun onPause() {

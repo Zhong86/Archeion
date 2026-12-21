@@ -62,6 +62,17 @@ pre {
     white-space: pre-wrap !important;
 }
 
+/* Specific enough to beat the themed "body *" reset above. */
+:root body mark.arch-hl[data-arch-hl] {
+    background-color: rgba(255, 213, 79, 0.55) !important;
+    color: inherit !important;
+    border-radius: 2px;
+}
+
+:root[data-arch-theme="dark"] body mark.arch-hl[data-arch-hl] {
+    background-color: rgba(255, 193, 7, 0.35) !important;
+}
+
 ::selection {
     background: rgba(255, 213, 79, 0.6);
 }

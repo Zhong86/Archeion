@@ -19,6 +19,15 @@
         android:alpha="0.6"
         android:textSize="11sp" />
 
+    <Button
+        android:id="@+id/highlightButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="24dp"
+        android:text="@string/action_highlight"
+        android:visibility="gone" />
+
     <ProgressBar
         android:id="@+id/loading"
         android:layout_width="wrap_content"

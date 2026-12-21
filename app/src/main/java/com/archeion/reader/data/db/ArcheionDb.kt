@@ -54,10 +54,43 @@ class ArcheionDb(context: Context) :
                 """.trimIndent(),
             )
         }
+        if (from < 3 && to >= 3) {
+            db.execSQL(
+                """
+                CREATE TABLE bookmarks (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+                    position INTEGER NOT NULL,
+                    progression REAL NOT NULL,
+                    href TEXT,
+                    label TEXT NOT NULL,
+                    created_at INTEGER NOT NULL
+                )
+                """.trimIndent(),
+            )
+            db.execSQL("CREATE INDEX bookmarks_book ON bookmarks(book_id)")
+            // Highlights address text by character offsets within one chapter document.
+            db.execSQL(
+                """
+                CREATE TABLE highlights (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+                    position INTEGER NOT NULL,
+                    href TEXT NOT NULL,
+                    progression REAL NOT NULL,
+                    start_offset INTEGER NOT NULL,
+                    end_offset INTEGER NOT NULL,
+                    text TEXT NOT NULL,
+                    created_at INTEGER NOT NULL
+                )
+                """.trimIndent(),
+            )
+            db.execSQL("CREATE INDEX highlights_book_href ON highlights(book_id, href)")
+        }
     }
 
     companion object {
         const val NAME = "archeion.db"
-        const val VERSION = 2
+        const val VERSION = 3
     }
 }

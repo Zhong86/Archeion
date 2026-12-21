@@ -101,11 +101,134 @@
         }
     }
 
+    // --- Highlights -------------------------------------------------------------------
+    // A highlight is [start, end) in characters over the body's text nodes, in document
+    // order. Wrapping text in <mark> splits nodes but keeps that text, so offsets stay valid.
+
+    var XHTML_NS = 'http://www.w3.org/1999/xhtml';
+
+    function textWalker() {
+        return document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    }
+
+    function absoluteOffset(container, offset) {
+        var range = document.createRange();
+        range.setStart(document.body, 0);
+        range.setEnd(container, offset);
+        return range.toString().length;
+    }
+
+    function rangeFromOffsets(start, end) {
+        var walker = textWalker();
+        var pos = 0;
+        var range = document.createRange();
+        var startSet = false;
+        var node;
+        while ((node = walker.nextNode())) {
+            var len = node.data.length;
+            if (!startSet && start < pos + len) {
+                range.setStart(node, start - pos);
+                startSet = true;
+            }
+            if (startSet && end <= pos + len) {
+                range.setEnd(node, end - pos);
+                return range;
+            }
+            pos += len;
+        }
+        return null;
+    }
+
+    function wrapRange(range, id) {
+        var nodes = [];
+        var walker = textWalker();
+        var node;
+        while ((node = walker.nextNode())) {
+            if (range.intersectsNode(node)) nodes.push(node);
+        }
+        for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i];
+            var s = n === range.startContainer ? range.startOffset : 0;
+            var e = n === range.endContainer ? range.endOffset : n.data.length;
+            if (s >= e) continue;
+            var target = n;
+            if (e < target.data.length) target.splitText(e);
+            if (s > 0) target = target.splitText(s);
+            var mark = document.createElementNS(XHTML_NS, 'mark');
+            mark.setAttribute('class', 'arch-hl');
+            mark.setAttribute('data-arch-hl', String(id));
+            target.parentNode.insertBefore(mark, target);
+            mark.appendChild(target);
+        }
+    }
+
+    /** Adds highlights given as [{id, start, end}]. */
+    function addHighlights(list) {
+        for (var i = 0; i < list.length; i++) {
+            var range = rangeFromOffsets(list[i].start, list[i].end);
+            if (range) wrapRange(range, list[i].id);
+        }
+    }
+
+    function removeHighlight(id) {
+        var marks = document.querySelectorAll('mark.arch-hl[data-arch-hl="' + id + '"]');
+        for (var i = 0; i < marks.length; i++) {
+            var mark = marks[i];
+            var parent = mark.parentNode;
+            while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+            parent.removeChild(mark);
+            parent.normalize();
+        }
+    }
+
+    /** The current selection as {start, end, text, progression}, or null. */
+    function selectionInfo() {
+        var selection = window.getSelection();
+        if (!selection || selection.isCollapsed || !selection.rangeCount) return null;
+        var range = selection.getRangeAt(0);
+        if (!document.body.contains(range.commonAncestorContainer)) return null;
+        var text = range.toString();
+        if (!text.trim()) return null;
+        return {
+            start: absoluteOffset(range.startContainer, range.startOffset),
+            end: absoluteOffset(range.endContainer, range.endOffset),
+            text: text,
+            progression: progression()
+        };
+    }
+
+    function goToHighlight(id) {
+        var mark = document.querySelector('mark.arch-hl[data-arch-hl="' + id + '"]');
+        if (mark) show(pageOfElement(mark));
+    }
+
+    function clearSelection() {
+        var selection = window.getSelection();
+        if (selection) selection.removeAllRanges();
+    }
+
+    var selectionTimer = null;
+    var hadSelection = false;
+    document.addEventListener('selectionchange', function () {
+        clearTimeout(selectionTimer);
+        selectionTimer = setTimeout(function () {
+            var selection = window.getSelection();
+            var has = !!selection && !selection.isCollapsed;
+            if (has !== hadSelection && bridge) bridge.onSelectionChanged(has);
+            hadSelection = has;
+        }, 150);
+    });
+
     // Taps: left third back, right third forward, middle toggles the app's controls.
     document.addEventListener('click', function (e) {
         if (e.defaultPrevented) return;
         var target = e.target;
         if (target && target.closest && target.closest('a[href]')) return;
+        var mark = target && target.closest ? target.closest('mark.arch-hl') : null;
+        if (mark && bridge) {
+            bridge.onHighlightTapped(parseInt(mark.getAttribute('data-arch-hl'), 10));
+            return;
+        }
         var selection = window.getSelection();
         if (selection && !selection.isCollapsed) return;
         var x = e.clientX / pageWidth();
@@ -159,6 +282,11 @@
         goToProgression: goToProgression,
         goToId: goToId,
         setStyle: setStyle,
-        progression: progression
+        progression: progression,
+        addHighlights: addHighlights,
+        removeHighlight: removeHighlight,
+        goToHighlight: goToHighlight,
+        selectionInfo: selectionInfo,
+        clearSelection: clearSelection
     };
 })();
