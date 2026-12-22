@@ -17,9 +17,15 @@
     max-width: none !important;
     max-height: none !important;
     margin: 0 !important;
-    padding: var(--arch-margin-y) var(--arch-margin-x) !important;
-    column-width: calc(100vw - 2 * var(--arch-margin-x)) !important;
-    column-gap: calc(2 * var(--arch-margin-x)) !important;
+    /*
+     * Each column is exactly one screen wide, with no gap and no side padding here: the
+     * browser leaves the trailing side padding out of the scrollable width, which made the
+     * last page of a chapter stop short and look indented. Side margins live on the body,
+     * whose inline padding repeats in every column.
+     */
+    padding: var(--arch-margin-y) 0 !important;
+    column-width: 100vw !important;
+    column-gap: 0 !important;
     column-fill: auto !important;
     overflow: hidden !important;
     font-size: var(--arch-font-scale) !important;
@@ -29,7 +35,8 @@
 
 body {
     margin: 0 !important;
-    padding: 0 !important;
+    padding: 0 var(--arch-margin-x) !important;
+    box-sizing: border-box !important;
     max-width: none !important;
     overflow: visible !important;
     background: transparent !important;
