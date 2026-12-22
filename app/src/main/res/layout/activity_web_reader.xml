@@ -20,17 +20,35 @@
         android:alpha="0.7"
         android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/highlightButton"
-        style="@style/Widget.Material3.Button.TonalButton.Icon"
+    <!-- Shown while text is selected. -->
+    <LinearLayout
+        android:id="@+id/selectionBar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
         android:layout_marginBottom="28dp"
-        android:elevation="4dp"
-        android:text="@string/action_highlight"
-        android:visibility="gone"
-        app:icon="@drawable/ic_highlight" />
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/highlightButton"
+            style="@style/Widget.Material3.Button.TonalButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:elevation="4dp"
+            android:text="@string/action_highlight"
+            app:icon="@drawable/ic_highlight" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/addNoteButton"
+            style="@style/Widget.Material3.Button.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:elevation="4dp"
+            android:text="@string/action_add_note"
+            app:icon="@drawable/ic_note" />
+    </LinearLayout>
 
     <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/loading"

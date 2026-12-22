@@ -29,6 +29,11 @@
             android:exported="false"
             android:theme="@style/Theme.Archeion.Reader" />
 
+        <activity
+            android:name=".ui.notes.NotesActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.library.LibraryActivity" />
+
     </application>
 
 </manifest>

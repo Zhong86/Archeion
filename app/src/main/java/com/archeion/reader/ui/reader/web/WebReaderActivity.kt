@@ -15,6 +15,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -22,12 +23,15 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.archeion.reader.ArcheionApp
 import com.archeion.reader.R
 import com.archeion.reader.databinding.ActivityWebReaderBinding
+import com.archeion.reader.domain.AddHighlightResult
 import com.archeion.reader.domain.Book
 import com.archeion.reader.domain.Highlight
 import com.archeion.reader.domain.Locator
 import com.archeion.reader.domain.ReaderSettings
 import com.archeion.reader.format.web.WebPublication
 import com.archeion.reader.ui.reader.ReaderDialogs
+import com.archeion.reader.ui.notes.NoteEditor
+import com.archeion.reader.ui.notes.NotesActivity
 import com.archeion.reader.ui.reader.ReaderLauncher
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
@@ -61,7 +65,8 @@ class WebReaderActivity : AppCompatActivity() {
         setContentView(binding.root)
         supportActionBar?.hide()
         configureWebView()
-        binding.highlightButton.setOnClickListener { highlightSelection() }
+        binding.highlightButton.setOnClickListener { highlightSelection(withNote = false) }
+        binding.addNoteButton.setOnClickListener { highlightSelection(withNote = true) }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -121,8 +126,22 @@ class WebReaderActivity : AppCompatActivity() {
         title = opened.title
         container.books.markOpened(loaded.id)
 
+        // Opened from the Notes page: go to that note instead of the last reading position.
+        val target = intent.getLongExtra(EXTRA_HIGHLIGHT_ID, -1).takeIf { it > 0 }
+            ?.let { container.annotations.highlight(it) }
+            ?.takeIf { it.bookId == loaded.id }
+        if (target != null) {
+            showHighlight(target)
+            return
+        }
         val saved = container.progress.get(loaded.id)
         openChapter(indexOf(saved) ?: 0, saved?.progression ?: 0f)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Notes may have been edited or deleted on the Notes page meanwhile.
+        if (chapterReady) refreshChapterHighlights()
     }
 
     /** Prefers the stored href, which survives a book whose spine changed. */
@@ -142,7 +161,7 @@ class WebReaderActivity : AppCompatActivity() {
         pageCount = 1
         chapterReady = false
         chapterHighlights = emptyMap()
-        binding.highlightButton.visibility = View.GONE
+        binding.selectionBar.visibility = View.GONE
         binding.loading.visibility = View.VISIBLE
         val url = srv.urlFor(pub.spine[index], progression.takeIf { fragment == null }, fragment)
         binding.webView.loadUrl(url)
@@ -151,6 +170,11 @@ class WebReaderActivity : AppCompatActivity() {
     private fun onChapterReady() {
         chapterReady = true
         binding.loading.visibility = View.GONE
+        refreshChapterHighlights()
+    }
+
+    /** Loads this chapter's highlights from the database and redraws their marks. */
+    private fun refreshChapterHighlights() {
         val bookId = book?.id ?: return
         val href = publication?.spine?.getOrNull(chapter) ?: return
         val loadingChapter = chapter
@@ -158,14 +182,23 @@ class WebReaderActivity : AppCompatActivity() {
             val list = container.annotations.highlights(bookId, href)
             if (loadingChapter != chapter || !chapterReady) return@launch
             chapterHighlights = list.associateBy { it.id }
-            if (list.isNotEmpty()) {
-                val json = list.joinToString(",", "[", "]") {
-                    """{"id":${it.id},"start":${it.startOffset},"end":${it.endOffset}}"""
-                }
-                runJs("archeion.addHighlights($json)")
-            }
+            runJs("archeion.setHighlights(${list.joinToString(",", "[", "]") { markJson(it) }})")
             pendingHighlight?.let { runJs("archeion.goToHighlight($it)") }
             pendingHighlight = null
+        }
+    }
+
+    private fun markJson(h: Highlight) =
+        """{"id":${h.id},"start":${h.startOffset},"end":${h.endOffset},"note":${h.hasNote}}"""
+
+    /** Goes to [highlight], loading its chapter first if needed. */
+    private fun showHighlight(highlight: Highlight) {
+        val index = indexOf(highlight.locator) ?: return
+        if (index == chapter && chapterReady) {
+            runJs("archeion.goToHighlight(${highlight.id})")
+        } else {
+            pendingHighlight = highlight.id
+            openChapter(index, highlight.locator.progression)
         }
     }
 
@@ -273,18 +306,13 @@ class WebReaderActivity : AppCompatActivity() {
             val list = container.annotations.highlights(id)
             ReaderDialogs.highlights(this@WebReaderActivity, list) { h ->
                 supportActionBar?.hide()
-                val index = indexOf(h.locator) ?: return@highlights
-                if (index == chapter && chapterReady) {
-                    runJs("archeion.goToHighlight(${h.id})")
-                } else {
-                    pendingHighlight = h.id
-                    openChapter(index, h.locator.progression)
-                }
+                showHighlight(h)
             }
         }
     }
 
-    private fun highlightSelection() {
+    /** Highlights the current selection, then opens the note editor if [withNote]. */
+    private fun highlightSelection(withNote: Boolean) {
         val id = book?.id ?: return
         val href = publication?.spine?.getOrNull(chapter) ?: return
         val forChapter = chapter
@@ -296,23 +324,66 @@ class WebReaderActivity : AppCompatActivity() {
             if (start < 0 || end <= start || forChapter != chapter) return@evaluateJavascript
             val locator = Locator(chapter, info.optDouble("progression", 0.0).toFloat(), href)
             lifecycleScope.launch {
-                val newId = container.annotations.addHighlight(id, locator, start, end, text)
-                chapterHighlights = chapterHighlights +
-                    (newId to Highlight(newId, id, locator, start, end, text, System.currentTimeMillis()))
-                runJs("archeion.clearSelection();archeion.addHighlights([{\"id\":$newId,\"start\":$start,\"end\":$end}])")
-                binding.highlightButton.visibility = View.GONE
+                when (val result = container.annotations.addHighlight(id, locator, start, end, text, chapterTitle(forChapter))) {
+                    is AddHighlightResult.Overlaps -> showOverlap(result.existing)
+                    is AddHighlightResult.Added -> {
+                        val h = result.highlight
+                        chapterHighlights = chapterHighlights + (h.id to h)
+                        runJs("archeion.clearSelection();archeion.addHighlights([${markJson(h)}])")
+                        binding.selectionBar.visibility = View.GONE
+                        if (withNote) editNote(h)
+                    }
+                }
             }
         }
     }
 
-    private fun onHighlightTapped(highlightId: Long) {
-        val highlight = chapterHighlights[highlightId] ?: return
-        ReaderDialogs.confirmRemoveHighlight(this, highlight) {
-            lifecycleScope.launch {
-                container.annotations.deleteHighlight(highlightId)
-                chapterHighlights = chapterHighlights - highlightId
-                runJs("archeion.removeHighlight($highlightId)")
+    private fun showOverlap(existing: Highlight) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.overlap_title)
+            .setMessage(R.string.overlap_message)
+            .setPositiveButton(R.string.overlap_open) { _, _ ->
+                runJs("archeion.clearSelection()")
+                editNote(chapterHighlights[existing.id] ?: existing)
             }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun onHighlightTapped(highlightId: Long) {
+        chapterHighlights[highlightId]?.let { editNote(it) }
+    }
+
+    /** Opens the note editor for [highlight]: save sets or clears its note, delete removes both. */
+    private fun editNote(highlight: Highlight) {
+        NoteEditor.show(
+            this, highlight, highlight.chapterTitle ?: chapterTitle(chapter),
+            onSave = { text ->
+                lifecycleScope.launch {
+                    container.annotations.updateNote(highlight.id, text)
+                    val updated = highlight.copy(note = text.trim().ifEmpty { null })
+                    chapterHighlights = chapterHighlights + (highlight.id to updated)
+                    runJs("archeion.setNoteMark(${highlight.id},${updated.hasNote})")
+                    if (highlight.hasNote && !updated.hasNote) {
+                        Toast.makeText(this@WebReaderActivity, R.string.note_removed, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            },
+            onDelete = {
+                lifecycleScope.launch {
+                    container.annotations.deleteHighlight(highlight.id)
+                    chapterHighlights = chapterHighlights - highlight.id
+                    runJs("archeion.removeHighlight(${highlight.id})")
+                }
+            },
+        )
+    }
+
+    private val openNotes = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val highlightId = result.data?.getLongExtra(EXTRA_HIGHLIGHT_ID, -1) ?: -1
+        if (highlightId <= 0) return@registerForActivityResult
+        lifecycleScope.launch {
+            container.annotations.highlight(highlightId)?.let { showHighlight(it) }
         }
     }
 
@@ -329,6 +400,7 @@ class WebReaderActivity : AppCompatActivity() {
             R.id.action_add_bookmark -> addBookmark()
             R.id.action_bookmarks -> showBookmarks()
             R.id.action_highlights -> showHighlights()
+            R.id.action_notes -> book?.let { openNotes.launch(NotesActivity.intent(this, it.id)) }
             R.id.action_settings -> ReaderDialogs.settings(this, container.readerSettings)
             else -> return super.onOptionsItemSelected(item)
         }
@@ -375,7 +447,7 @@ class WebReaderActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun onSelectionChanged(hasSelection: Boolean) = runOnUiThread {
-            binding.highlightButton.visibility = if (hasSelection) View.VISIBLE else View.GONE
+            binding.selectionBar.visibility = if (hasSelection) View.VISIBLE else View.GONE
         }
 
         @JavascriptInterface
@@ -388,8 +460,11 @@ class WebReaderActivity : AppCompatActivity() {
         }
     }
 
-    private companion object {
-        fun jsString(value: String) =
+    companion object {
+        /** Optional: a highlight to open at instead of the saved reading position. */
+        const val EXTRA_HIGHLIGHT_ID = "highlight_id"
+
+        private fun jsString(value: String) =
             "'" + value.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n") + "'"
     }
 }

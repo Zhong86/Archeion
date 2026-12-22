@@ -15,6 +15,28 @@
     <string name="book_more_options_generic">More options</string>
     <string name="book_description">%1$s by %2$s, %3$s, %4$s</string>
     <string name="action_remove">Remove from library</string>
+    <string name="action_notes">Notes</string>
+    <plurals name="note_count">
+        <item quantity="one">%d note</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
+    <string name="action_add_note">Add note</string>
+    <string name="note_hint">Your note</string>
+    <string name="note_add_title">Add note</string>
+    <string name="note_edit_title">Note</string>
+    <string name="note_delete_title">Delete this note?</string>
+    <string name="note_delete_message">The note and its highlight will be removed. This can\'t be undone.</string>
+    <string name="note_removed">Note removed; the highlight stays</string>
+    <string name="save">Save</string>
+    <string name="overlap_title">Already highlighted</string>
+    <string name="overlap_message">Part of this text is already highlighted. Each passage can have one note.</string>
+    <string name="overlap_open">Open it</string>
+    <string name="notes_empty_title">No notes yet</string>
+    <string name="notes_empty_body">In an EPUB or DOCX book, select text and tap Add note.</string>
+    <string name="notes_title_book">Notes · %1$s</string>
+    <string name="notes_show_in_book">Show in book</string>
+    <string name="notes_edit">Edit</string>
+    <string name="note_location">%1$s · %2$s</string>
     <string name="action_dark_mode">Switch to dark mode</string>
     <string name="action_light_mode">Switch to light mode</string>
     <string name="import_result">Imported %1$d, skipped %2$d</string>
@@ -38,7 +60,6 @@
     <string name="bookmark_added">Bookmark added</string>
     <string name="no_bookmarks">No bookmarks yet</string>
     <string name="no_highlights">No highlights yet.\nSelect text and tap Highlight.</string>
-    <string name="remove_highlight">Remove highlight?</string>
     <string name="go_to">Go to</string>
     <string name="delete">Delete</string>
     <string name="percent">%1$d%%</string>

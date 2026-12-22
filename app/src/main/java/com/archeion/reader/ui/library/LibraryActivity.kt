@@ -20,6 +20,7 @@ import com.archeion.reader.ArcheionApp
 import com.archeion.reader.R
 import com.archeion.reader.databinding.ActivityLibraryBinding
 import com.archeion.reader.domain.Book
+import com.archeion.reader.ui.notes.NotesActivity
 import com.archeion.reader.ui.reader.ReaderLauncher
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
@@ -99,9 +100,15 @@ class LibraryActivity : AppCompatActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.action_toggle_theme) {
-            (application as ArcheionApp).container.appTheme.toggle(this)
-            return true
+        when (item.itemId) {
+            R.id.action_toggle_theme -> {
+                (application as ArcheionApp).container.appTheme.toggle(this)
+                return true
+            }
+            R.id.action_notes -> {
+                startActivity(NotesActivity.intent(this))
+                return true
+            }
         }
         return super.onOptionsItemSelected(item)
     }

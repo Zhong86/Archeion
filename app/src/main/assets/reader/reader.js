@@ -139,7 +139,7 @@
         return null;
     }
 
-    function wrapRange(range, id) {
+    function wrapRange(range, id, withNote) {
         var nodes = [];
         var walker = textWalker();
         var node;
@@ -155,18 +155,35 @@
             if (e < target.data.length) target.splitText(e);
             if (s > 0) target = target.splitText(s);
             var mark = document.createElementNS(XHTML_NS, 'mark');
-            mark.setAttribute('class', 'arch-hl');
+            mark.setAttribute('class', withNote ? 'arch-hl arch-note' : 'arch-hl');
             mark.setAttribute('data-arch-hl', String(id));
             target.parentNode.insertBefore(mark, target);
             mark.appendChild(target);
         }
     }
 
-    /** Adds highlights given as [{id, start, end}]. */
+    /** Adds highlights given as [{id, start, end, note}]; note marks highlights that have one. */
     function addHighlights(list) {
         for (var i = 0; i < list.length; i++) {
             var range = rangeFromOffsets(list[i].start, list[i].end);
-            if (range) wrapRange(range, list[i].id);
+            if (range) wrapRange(range, list[i].id, !!list[i].note);
+        }
+    }
+
+    /** Replaces every mark in the chapter with [list]. */
+    function setHighlights(list) {
+        var marks = document.querySelectorAll('mark.arch-hl');
+        var ids = {};
+        for (var i = 0; i < marks.length; i++) ids[marks[i].getAttribute('data-arch-hl')] = true;
+        var keys = Object.keys(ids);
+        for (var k = 0; k < keys.length; k++) removeHighlight(keys[k]);
+        addHighlights(list);
+    }
+
+    function setNoteMark(id, hasNote) {
+        var marks = document.querySelectorAll('mark.arch-hl[data-arch-hl="' + id + '"]');
+        for (var i = 0; i < marks.length; i++) {
+            marks[i].setAttribute('class', hasNote ? 'arch-hl arch-note' : 'arch-hl');
         }
     }
 
@@ -285,6 +302,8 @@
         progression: progression,
         addHighlights: addHighlights,
         removeHighlight: removeHighlight,
+        setHighlights: setHighlights,
+        setNoteMark: setNoteMark,
         goToHighlight: goToHighlight,
         selectionInfo: selectionInfo,
         clearSelection: clearSelection

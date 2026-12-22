@@ -53,15 +53,6 @@ object ReaderDialogs {
             .show()
     }
 
-    fun confirmRemoveHighlight(context: Context, highlight: Highlight, onRemove: () -> Unit) {
-        MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.remove_highlight)
-            .setMessage(snippet(highlight.text))
-            .setPositiveButton(R.string.delete_confirm) { _, _ -> onRemove() }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
-
     /** A bottom sheet over the page: settings apply as they change, so you see the result live. */
     fun settings(context: Context, store: ReaderSettingsStore) {
         val binding = DialogReaderSettingsBinding.inflate(LayoutInflater.from(context))

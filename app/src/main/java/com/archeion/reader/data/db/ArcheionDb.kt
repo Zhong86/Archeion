@@ -91,10 +91,17 @@ class ArcheionDb(context: Context) :
             // Pages (PDF) or chapters (EPUB/DOCX) in the book, so the library can show progress.
             db.execSQL("ALTER TABLE reading_progress ADD COLUMN total INTEGER NOT NULL DEFAULT 0")
         }
+        if (from < 5 && to >= 5) {
+            // Notes are optional text on highlights; existing highlights simply have none.
+            db.execSQL("ALTER TABLE highlights ADD COLUMN note TEXT")
+            db.execSQL("ALTER TABLE highlights ADD COLUMN chapter_title TEXT")
+            db.execSQL("ALTER TABLE highlights ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("UPDATE highlights SET updated_at = created_at")
+        }
     }
 
     companion object {
         const val NAME = "archeion.db"
-        const val VERSION = 4
+        const val VERSION = 5
     }
 }
