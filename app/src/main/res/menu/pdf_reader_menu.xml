@@ -7,7 +7,15 @@
         android:title="@string/action_add_bookmark"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/action_notes"
+        android:title="@string/action_notes"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_bookmarks"
         android:title="@string/action_bookmarks"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_highlights"
+        android:title="@string/action_highlights"
         app:showAsAction="never" />
 </menu>

@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/pdf_backdrop">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/pages"
+    <!-- Pages and their selectable text, drawn by pdf-viewer.html. -->
+    <WebView
+        android:id="@+id/webView"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
@@ -24,12 +26,35 @@
         android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
         android:textColor="?attr/colorOnPrimaryContainer" />
 
-    <com.archeion.reader.ui.reader.ZoomImageView
-        android:id="@+id/zoomView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/pdf_backdrop"
-        android:visibility="gone" />
+    <!-- Shown while text is selected, above the page pill. -->
+    <LinearLayout
+        android:id="@+id/selectionBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="68dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/highlightButton"
+            style="@style/Widget.Material3.Button.TonalButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:elevation="4dp"
+            android:text="@string/action_highlight"
+            app:icon="@drawable/ic_highlight" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/addNoteButton"
+            style="@style/Widget.Material3.Button.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:elevation="4dp"
+            android:text="@string/action_add_note"
+            app:icon="@drawable/ic_note" />
+    </LinearLayout>
 
     <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/loading"

@@ -23,7 +23,11 @@ Unit tests: `./gradlew :app:testDebugUnitTest`. Lint (flags APIs newer than Andr
 | Data | `data` | Plain SQLite (`ArcheionDb`), app-private files, SharedPreferences |
 | Formats | `format` | `BookParser` for metadata; `WebPublication` for HTML-rendered books |
 
-- **PDF** renders through the platform `PdfRenderer` on one thread per document. Tap a page to zoom.
+- **PDF** pages are drawn by the platform `PdfRenderer` (one thread per document) and shown in a
+  WebView (`assets/reader/pdf-viewer.*`) with Mozilla **pdf.js** laying the page's text over each
+  image as an invisible, selectable layer, so PDF text can be highlighted and noted like EPUB.
+  pdf.js 5.4.624's legacy build is vendored in `assets/reader/pdfjs/` (see its README); 6.x
+  needs Chrome 125, too new for Android 7. Pinch to zoom.
 - **EPUB** is read straight from the zip. Chapters are shown in a WebView fed by
   `PublicationServer`, which answers every request from the book on a fixed https origin.
   `assets/reader/reader.css` paginates with CSS columns, and `reader.js` handles taps
@@ -40,7 +44,8 @@ Unit tests: `./gradlew :app:testDebugUnitTest`. Lint (flags APIs newer than Andr
 
 ## Known limits
 
-- PDF has no text selection, search or highlights. `PdfRenderer` only produces images.
+- Scanned PDFs have no text layer, so their text can't be selected or noted. PDFs in Chinese,
+  Japanese or Korean may need pdf.js's CMap files, which aren't bundled yet.
 - DOCX covers common formatting only: no footnotes, text boxes, columns or page layout.
   Legacy `.doc` is not supported.
 - Highlights are stored as text offsets within a chapter. Editing a book file

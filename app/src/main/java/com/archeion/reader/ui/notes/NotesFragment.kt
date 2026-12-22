@@ -1,6 +1,5 @@
 package com.archeion.reader.ui.notes
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -20,7 +19,6 @@ import com.archeion.reader.domain.Highlight
 import com.archeion.reader.domain.NoteEntry
 import com.archeion.reader.ui.main.ScreenHost
 import com.archeion.reader.ui.reader.ReaderLauncher
-import com.archeion.reader.ui.reader.web.WebReaderActivity
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.text.NumberFormat
@@ -213,11 +211,10 @@ class NotesFragment : Fragment() {
             host.onShowNote(h)
             return
         }
-        startActivity(
-            Intent(requireContext(), WebReaderActivity::class.java)
-                .putExtra(ReaderLauncher.EXTRA_BOOK_ID, h.bookId)
-                .putExtra(WebReaderActivity.EXTRA_HIGHLIGHT_ID, h.id),
-        )
+        lifecycleScope.launch {
+            val book = container.books.get(h.bookId) ?: return@launch
+            startActivity(ReaderLauncher.intentFor(requireContext(), book, h.id))
+        }
     }
 
     companion object {

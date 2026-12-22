@@ -70,7 +70,7 @@ object ResourcePaths {
         "xhtml", "xht" -> "application/xhtml+xml"
         "html", "htm" -> "text/html"
         "css" -> "text/css"
-        "js" -> "text/javascript"
+        "js", "mjs" -> "text/javascript"
         "jpg", "jpeg" -> "image/jpeg"
         "png" -> "image/png"
         "gif" -> "image/gif"

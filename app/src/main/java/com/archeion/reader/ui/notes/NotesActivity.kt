@@ -12,7 +12,7 @@ import com.archeion.reader.ArcheionApp
 import com.archeion.reader.R
 import com.archeion.reader.domain.Highlight
 import com.archeion.reader.ui.main.ScreenHost
-import com.archeion.reader.ui.reader.web.WebReaderActivity
+import com.archeion.reader.ui.reader.ReaderLauncher
 import kotlinx.coroutines.launch
 
 /**
@@ -49,7 +49,7 @@ class NotesActivity : AppCompatActivity(), ScreenHost, NotesFragment.Host {
     }
 
     override fun onShowNote(highlight: Highlight) {
-        setResult(Activity.RESULT_OK, Intent().putExtra(WebReaderActivity.EXTRA_HIGHLIGHT_ID, highlight.id))
+        setResult(Activity.RESULT_OK, Intent().putExtra(ReaderLauncher.EXTRA_HIGHLIGHT_ID, highlight.id))
         finish()
     }
 

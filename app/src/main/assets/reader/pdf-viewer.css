@@ -1,0 +1,50 @@
+/* The PDF reader: page images from Android's PdfRenderer, with pdf.js's invisible text on top. */
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background: var(--backdrop, #ece6f5);
+    -webkit-tap-highlight-color: transparent;
+}
+
+#pages {
+    /* Room at the bottom so the last page clears the page pill. */
+    padding: 8px 0 72px;
+}
+
+.page {
+    position: relative;
+    margin: 0 auto 8px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(17, 13, 28, 0.18);
+    /* Needed by pdf.js's text-layer sizing where CSS round() is supported. */
+    --scale-round-x: 1px;
+    --scale-round-y: 1px;
+}
+
+.page > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+}
+
+.textLayer ::selection {
+    background: rgba(139, 92, 246, 0.35);
+}
+
+/* Highlights sit on the invisible text, so only their colour shows over the page image. */
+.textLayer mark.arch-hl {
+    color: transparent !important;
+    background-color: rgba(139, 92, 246, 0.28);
+    border-radius: 2px;
+}
+
+.textLayer mark.arch-hl.arch-note {
+    background-color: rgba(139, 92, 246, 0.34);
+    box-shadow: inset 0 -2px 0 #7c3aed;
+}

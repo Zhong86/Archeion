@@ -32,7 +32,7 @@
     <string name="overlap_message">Part of this text is already highlighted. Each passage can have one note.</string>
     <string name="overlap_open">Open it</string>
     <string name="notes_empty_title">No notes yet</string>
-    <string name="notes_empty_body">In an EPUB or DOCX book, select text and tap Add note.</string>
+    <string name="notes_empty_body">In any book, select text and tap Add note.</string>
     <string name="notes_title_book">Notes · %1$s</string>
     <string name="notes_show_in_book">Show in book</string>
     <string name="notes_edit">Edit</string>
@@ -81,6 +81,8 @@
     <string name="delete">Delete</string>
     <string name="percent">%1$d%%</string>
     <string name="bookmark_page">Page %1$d</string>
+    <string name="pdf_page_title">Page %1$d</string>
+    <string name="pdf_select_one_page">Select text within one page</string>
     <string name="bookmark_chapter">%1$s · %2$d%%</string>
     <string name="section_number">Section %1$d</string>
     <string name="settings_font_size">Font size</string>

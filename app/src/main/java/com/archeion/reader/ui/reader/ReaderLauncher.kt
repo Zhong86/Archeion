@@ -12,6 +12,9 @@ object ReaderLauncher {
 
     const val EXTRA_BOOK_ID = "book_id"
 
+    /** Optional: a highlight to open at instead of the saved reading position. */
+    const val EXTRA_HIGHLIGHT_ID = "highlight_id"
+
     fun intentFor(context: Context, book: Book): Intent {
         val target = when (book.format) {
             BookFormat.PDF -> PdfReaderActivity::class.java
@@ -19,4 +22,8 @@ object ReaderLauncher {
         }
         return Intent(context, target).putExtra(EXTRA_BOOK_ID, book.id)
     }
+
+    /** Opens [book] at a highlight (or note), whatever its format. */
+    fun intentFor(context: Context, book: Book, highlightId: Long): Intent =
+        intentFor(context, book).putExtra(EXTRA_HIGHLIGHT_ID, highlightId)
 }

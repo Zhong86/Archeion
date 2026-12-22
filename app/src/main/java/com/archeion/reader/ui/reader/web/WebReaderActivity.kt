@@ -138,7 +138,7 @@ class WebReaderActivity : AppCompatActivity() {
         container.books.markOpened(loaded.id)
 
         // Opened from the Notes page: go to that note instead of the last reading position.
-        val target = intent.getLongExtra(EXTRA_HIGHLIGHT_ID, -1).takeIf { it > 0 }
+        val target = intent.getLongExtra(ReaderLauncher.EXTRA_HIGHLIGHT_ID, -1).takeIf { it > 0 }
             ?.let { container.annotations.highlight(it) }
             ?.takeIf { it.bookId == loaded.id }
         if (target != null) {
@@ -423,7 +423,7 @@ class WebReaderActivity : AppCompatActivity() {
     }
 
     private val openNotes = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val highlightId = result.data?.getLongExtra(EXTRA_HIGHLIGHT_ID, -1) ?: -1
+        val highlightId = result.data?.getLongExtra(ReaderLauncher.EXTRA_HIGHLIGHT_ID, -1) ?: -1
         if (highlightId <= 0) return@registerForActivityResult
         lifecycleScope.launch {
             container.annotations.highlight(highlightId)?.let { showHighlight(it) }
@@ -545,9 +545,6 @@ class WebReaderActivity : AppCompatActivity() {
     }
 
     companion object {
-        /** Optional: a highlight to open at instead of the saved reading position. */
-        const val EXTRA_HIGHLIGHT_ID = "highlight_id"
-
         private fun jsString(value: String) =
             "'" + value.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n") + "'"
     }
