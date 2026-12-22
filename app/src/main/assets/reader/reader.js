@@ -27,32 +27,48 @@
     function show(page) {
         state.page = Math.max(0, Math.min(page, state.count - 1));
         scroller().scrollLeft = state.page * pageWidth();
-        if (bridge && state.ready) bridge.onPageChanged(state.page, state.count, originalPage());
+        report();
     }
 
-    // --- Original page numbers --------------------------------------------------------
-    // The app passes this chapter's page markers (from the book's page list) and the page
-    // carried in from the previous chapter. The original page shown is the last one that
-    // began on or before the current screen page.
-
-    var pageMarkers = [];
-    var carriedPage = '';
-
-    function setPageMarkers(markers, carried) {
-        pageMarkers = markers || [];
-        carriedPage = carried || '';
-        if (bridge && state.ready) bridge.onPageChanged(state.page, state.count, originalPage());
+    function report() {
+        if (!bridge || !state.ready) return;
+        bridge.onPageChanged(state.page, state.count, markerLabel(markers.page), markerLabel(markers.section));
     }
 
-    function originalPage() {
-        var label = carriedPage;
-        for (var i = 0; i < pageMarkers.length; i++) {
-            var el = document.getElementById(pageMarkers[i].id);
-            if (!el) continue;
-            if (pageOfElement(el) <= state.page) label = pageMarkers[i].label;
+    // --- Where you are: original page numbers and contents sections --------------------
+    // The app passes, for this document, where each original page begins (from the book's
+    // page list) and where each contents entry begins, plus what carries in from earlier
+    // documents. The label in effect is the last one that began on or before this screen page.
+
+    var markers = {
+        page: { list: [], carried: '' },
+        section: { list: [], carried: '' }
+    };
+
+    /** kind is 'page' or 'section'; list is [{id, label}], where a null id means the top. */
+    function setMarkers(kind, list, carried) {
+        markers[kind] = { list: list || [], carried: carried || '' };
+        report();
+    }
+
+    function markerLabel(set) {
+        var label = set.carried;
+        for (var i = 0; i < set.list.length; i++) {
+            var page = 0;
+            if (set.list[i].id) {
+                var el = document.getElementById(set.list[i].id);
+                if (!el) continue;
+                page = pageOfElement(el);
+            }
+            if (page <= state.page) label = set.list[i].label;
             else break;
         }
         return label;
+    }
+
+    /** The contents section on screen now, e.g. for naming a new note. */
+    function currentSection() {
+        return markerLabel(markers.section);
     }
 
     function progression() {
@@ -323,7 +339,8 @@
         goToProgression: goToProgression,
         goToId: goToId,
         setStyle: setStyle,
-        setPageMarkers: setPageMarkers,
+        setMarkers: setMarkers,
+        currentSection: currentSection,
         progression: progression,
         addHighlights: addHighlights,
         removeHighlight: removeHighlight,

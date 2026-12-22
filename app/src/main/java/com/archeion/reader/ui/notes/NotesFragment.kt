@@ -160,7 +160,7 @@ class NotesFragment : Fragment() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private fun chapterTitle(h: Highlight) =
-        h.chapterTitle ?: getString(R.string.chapter_number, h.locator.index + 1)
+        h.chapterTitle ?: getString(R.string.section_number, h.locator.index + 1)
 
     private fun edit(entry: NoteEntry) {
         val h = entry.highlight

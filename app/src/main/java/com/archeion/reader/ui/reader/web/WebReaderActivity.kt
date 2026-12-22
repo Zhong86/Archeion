@@ -32,6 +32,7 @@ import com.archeion.reader.domain.Highlight
 import com.archeion.reader.domain.Locator
 import com.archeion.reader.domain.ReaderSettings
 import com.archeion.reader.format.web.PageNumbers
+import com.archeion.reader.format.web.Sections
 import com.archeion.reader.format.web.WebPublication
 import com.archeion.reader.ui.reader.ReaderDialogs
 import com.archeion.reader.ui.notes.NoteEditor
@@ -60,6 +61,9 @@ class WebReaderActivity : AppCompatActivity() {
 
     /** The original (printed) page on screen, when the book has a page list. */
     private var originalPage: String? = null
+
+    /** The contents entry you are in, such as "Chapter 6"; null for books without contents. */
+    private var currentSection: String? = null
     private var chapterReady = false
 
     /** Highlights of the chapter on screen, by id. */
@@ -167,6 +171,7 @@ class WebReaderActivity : AppCompatActivity() {
         page = 0
         pageCount = 1
         originalPage = null
+        currentSection = null
         chapterReady = false
         chapterHighlights = emptyMap()
         binding.selectionBar.visibility = View.GONE
@@ -178,7 +183,7 @@ class WebReaderActivity : AppCompatActivity() {
     private fun onChapterReady() {
         chapterReady = true
         binding.loading.visibility = View.GONE
-        sendPageMarkers()
+        sendMarkers()
         refreshChapterHighlights()
     }
 
@@ -246,32 +251,47 @@ class WebReaderActivity : AppCompatActivity() {
         if (chapterReady) runJs("archeion.setStyle(${settings.toStyleJson()})")
     }
 
-    /** Tells reader.js where this chapter's original pages begin, so it can report them. */
-    private fun sendPageMarkers() {
+    /**
+     * Tells reader.js where, in this document, each original page and each contents entry
+     * begins, and what carries in from earlier documents, so it can say where you are.
+     */
+    private fun sendMarkers() {
         val pub = publication ?: return
-        if (pub.pageList.isEmpty()) return
         val path = pub.spine.getOrNull(chapter) ?: return
-        val markers = PageNumbers.inDocument(pub.pageList, path).filter { it.fragment != null }
-            .joinToString(",", "[", "]") { """{"id":${jsString(it.fragment!!)},"label":${jsString(it.label)}}""" }
-        val carried = PageNumbers.carriedInto(pub.pageList, pub.spine, chapter).orEmpty()
-        runJs("archeion.setPageMarkers($markers,${jsString(carried)})")
-    }
-
-    private fun updateIndicator() {
-        val pub = publication ?: return
-        val total = pub.spine.size
-        val printed = originalPage
-        binding.indicator.text = if (printed != null && pub.pageList.isNotEmpty()) {
-            getString(R.string.original_page_indicator, printed, pub.pageList.last().label, chapter + 1, total)
-        } else {
-            getString(R.string.chapter_indicator, chapter + 1, total, page + 1, pageCount)
+        if (pub.pageList.isNotEmpty()) {
+            val pages = PageNumbers.inDocument(pub.pageList, path).map { markerJson(it.fragment, it.label) }
+            val carried = PageNumbers.carriedInto(pub.pageList, pub.spine, chapter).orEmpty()
+            runJs("archeion.setMarkers('page',${pages.joinToString(",", "[", "]")},${jsString(carried)})")
+        }
+        if (pub.toc.isNotEmpty()) {
+            // Entries without an anchor start at the top, so they come first.
+            val sections = Sections.inDocument(pub.toc, path).sortedBy { it.fragment != null }
+                .map { markerJson(it.fragment, it.title.trim()) }
+            val carried = Sections.carriedInto(pub.toc, pub.spine, chapter).orEmpty()
+            runJs("archeion.setMarkers('section',${sections.joinToString(",", "[", "]")},${jsString(carried)})")
         }
     }
 
+    private fun markerJson(id: String?, label: String) =
+        """{"id":${id?.let { jsString(it) } ?: "null"},"label":${jsString(label)}}"""
+
+    private fun updateIndicator() {
+        val pub = publication ?: return
+        val printed = originalPage
+        val position = if (printed != null && pub.pageList.isNotEmpty()) {
+            getString(R.string.original_page_indicator, printed, pub.pageList.last().label)
+        } else {
+            getString(R.string.page_indicator, page + 1, pageCount)
+        }
+        binding.indicator.text = currentSection?.let { getString(R.string.position_with_section, position, it) } ?: position
+    }
+
+    /** The contents section for document [index]: live where you are, else the best guess. */
     private fun chapterTitle(index: Int): String {
-        val path = publication?.spine?.getOrNull(index)
-        return publication?.toc?.firstOrNull { it.path == path }?.title
-            ?: getString(R.string.chapter_number, index + 1)
+        if (index == chapter) currentSection?.let { return it }
+        val pub = publication
+        return pub?.let { Sections.titleFor(it.toc, it.spine, index) }
+            ?: getString(R.string.section_number, index + 1)
     }
 
     // --- Contents, bookmarks, highlights ------------------------------------------------
@@ -497,8 +517,9 @@ class WebReaderActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun onPageChanged(page: Int, count: Int, original: String) = runOnUiThread {
+        fun onPageChanged(page: Int, count: Int, original: String, section: String) = runOnUiThread {
             originalPage = original.ifEmpty { null }
+            currentSection = section.ifEmpty { null }
             onPage(page, count)
         }
 
