@@ -36,6 +36,11 @@
     <string name="notes_title_book">Notes · %1$s</string>
     <string name="notes_show_in_book">Show in book</string>
     <string name="notes_edit">Edit</string>
+    <string name="notes_contents">Contents</string>
+    <string name="notes_chapter_count">%1$s · %2$d</string>
+    <string name="state_expanded">Expanded</string>
+    <string name="state_collapsed">Collapsed</string>
+    <string name="notes_book_header_description">%1$s, %2$s</string>
     <string name="note_location">%1$s · %2$s</string>
     <string name="tab_library">Library</string>
     <string name="settings_title">Settings</string>
