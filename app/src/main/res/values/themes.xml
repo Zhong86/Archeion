@@ -86,6 +86,23 @@
         <item name="android:textAppearance">@style/TextAppearance.Archeion.Label</item>
     </style>
 
+    <style name="Widget.Archeion.SettingsSection" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">20dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.TitleSmall</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:fontFamily">serif</item>
+    </style>
+
+    <style name="Widget.Archeion.SettingsCard" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+    </style>
+
     <style name="ShapeAppearance.Archeion.Cover" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">8dp</item>

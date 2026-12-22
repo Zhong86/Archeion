@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="screenContainer" type="id" />
+    <item name="tab_library" type="id" />
+    <item name="tab_notes" type="id" />
+    <item name="tab_settings" type="id" />
+</resources>

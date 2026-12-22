@@ -10,7 +10,7 @@
         android:theme="@style/Theme.Archeion">
 
         <activity
-            android:name=".ui.library.LibraryActivity"
+            android:name=".ui.main.MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -32,7 +32,7 @@
         <activity
             android:name=".ui.notes.NotesActivity"
             android:exported="false"
-            android:parentActivityName=".ui.library.LibraryActivity" />
+            android:parentActivityName=".ui.main.MainActivity" />
 
     </application>
 

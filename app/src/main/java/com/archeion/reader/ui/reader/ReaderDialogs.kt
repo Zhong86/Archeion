@@ -56,6 +56,16 @@ object ReaderDialogs {
     /** A bottom sheet over the page: settings apply as they change, so you see the result live. */
     fun settings(context: Context, store: ReaderSettingsStore) {
         val binding = DialogReaderSettingsBinding.inflate(LayoutInflater.from(context))
+        bindSettings(binding, store)
+        BottomSheetDialog(context).apply {
+            setContentView(binding.root)
+            show()
+        }
+    }
+
+    /** Wires the reading-settings controls to [store]; used by the sheet and the Settings tab. */
+    fun bindSettings(binding: DialogReaderSettingsBinding, store: ReaderSettingsStore) {
+        val context = binding.root.context
         val themeIds = mapOf(
             ReaderTheme.ORIGINAL to R.id.themeOriginal,
             ReaderTheme.LIGHT to R.id.themeLight,
@@ -91,11 +101,6 @@ object ReaderDialogs {
         binding.marginGroup.setOnCheckedStateChangeListener { _, ids ->
             val margin = marginIds.entries.firstOrNull { it.value in ids }?.key ?: return@setOnCheckedStateChangeListener
             store.update { it.copy(margin = margin) }
-        }
-
-        BottomSheetDialog(context).apply {
-            setContentView(binding.root)
-            show()
         }
     }
 

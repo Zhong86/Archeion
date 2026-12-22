@@ -1,15 +1,15 @@
 package com.archeion.reader.ui.library
 
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
@@ -18,21 +18,24 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.archeion.reader.ArcheionApp
 import com.archeion.reader.R
-import com.archeion.reader.databinding.ActivityLibraryBinding
+import com.archeion.reader.databinding.FragmentLibraryBinding
 import com.archeion.reader.domain.Book
-import com.archeion.reader.ui.notes.NotesActivity
+import com.archeion.reader.ui.main.ScreenHost
 import com.archeion.reader.ui.reader.ReaderLauncher
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
-class LibraryActivity : AppCompatActivity() {
+/** The Library tab: imported books as cards, with Import. */
+class LibraryFragment : Fragment() {
 
-    private lateinit var binding: ActivityLibraryBinding
+    private var _binding: FragmentLibraryBinding? = null
+    private val binding get() = _binding!!
 
-    private val viewModel: LibraryViewModel by viewModels {
-        viewModelFactory {
-            initializer { LibraryViewModel((application as ArcheionApp).container) }
+    private val viewModel: LibraryViewModel by lazy {
+        val factory = viewModelFactory {
+            initializer { LibraryViewModel((requireActivity().application as ArcheionApp).container) }
         }
+        ViewModelProvider(this, factory)[LibraryViewModel::class.java]
     }
 
     private val pickBooks =
@@ -40,13 +43,14 @@ class LibraryActivity : AppCompatActivity() {
             viewModel.import(uris)
         }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityLibraryBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = FragmentLibraryBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
-        val adapter = BookAdapter(CoverLoader(lifecycleScope), ::openBook, ::showBookMenu)
-        binding.bookList.layoutManager = LinearLayoutManager(this)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        val adapter = BookAdapter(CoverLoader(viewLifecycleOwner.lifecycleScope), ::openBook, ::showBookMenu)
+        binding.bookList.layoutManager = LinearLayoutManager(requireContext())
         binding.bookList.adapter = adapter
         binding.importFab.setOnClickListener { launchImport() }
         binding.emptyImport.setOnClickListener { launchImport() }
@@ -57,16 +61,18 @@ class LibraryActivity : AppCompatActivity() {
             }
         })
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     viewModel.books.collect { books ->
                         adapter.submitList(books)
                         val empty = books.isEmpty()
                         binding.emptyView.visibility = if (empty) View.VISIBLE else View.GONE
                         binding.importFab.visibility = if (empty) View.GONE else View.VISIBLE
-                        supportActionBar?.subtitle =
-                            if (empty) null else resources.getQuantityString(R.plurals.book_count, books.size, books.size)
+                        (activity as? ScreenHost)?.onScreenSubtitle(
+                            this@LibraryFragment,
+                            if (empty) null else resources.getQuantityString(R.plurals.book_count, books.size, books.size),
+                        )
                     }
                 }
                 launch {
@@ -81,36 +87,16 @@ class LibraryActivity : AppCompatActivity() {
                         } else {
                             getString(R.string.import_failed, result.failed.joinToString())
                         }
-                        Toast.makeText(this@LibraryActivity, message, Toast.LENGTH_LONG).show()
+                        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
                     }
                 }
             }
         }
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.library_menu, menu)
-        // Show where the button takes you: a moon in light mode, a sun in dark mode.
-        val dark = (application as ArcheionApp).container.appTheme.isDark(this)
-        menu.findItem(R.id.action_toggle_theme).apply {
-            setIcon(if (dark) R.drawable.ic_light_mode else R.drawable.ic_dark_mode)
-            setTitle(if (dark) R.string.action_light_mode else R.string.action_dark_mode)
-        }
-        return true
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.action_toggle_theme -> {
-                (application as ArcheionApp).container.appTheme.toggle(this)
-                return true
-            }
-            R.id.action_notes -> {
-                startActivity(NotesActivity.intent(this))
-                return true
-            }
-        }
-        return super.onOptionsItemSelected(item)
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private fun launchImport() {
@@ -118,11 +104,11 @@ class LibraryActivity : AppCompatActivity() {
     }
 
     private fun openBook(book: Book) {
-        startActivity(ReaderLauncher.intentFor(this, book))
+        startActivity(ReaderLauncher.intentFor(requireContext(), book))
     }
 
     private fun showBookMenu(book: Book, anchor: View) {
-        PopupMenu(this, anchor).apply {
+        PopupMenu(requireContext(), anchor).apply {
             menu.add(R.string.action_remove).setOnMenuItemClickListener {
                 confirmDelete(book)
                 true
@@ -132,7 +118,7 @@ class LibraryActivity : AppCompatActivity() {
     }
 
     private fun confirmDelete(book: Book) {
-        MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.delete_title)
             .setMessage(getString(R.string.delete_message, book.title))
             .setPositiveButton(R.string.delete_confirm) { _, _ -> viewModel.delete(book) }

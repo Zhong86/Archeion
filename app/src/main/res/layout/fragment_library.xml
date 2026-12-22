@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/noteList"
+        android:id="@+id/bookList"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
         android:paddingLeft="16dp"
+        android:paddingTop="4dp"
         android:paddingRight="16dp"
-        android:paddingBottom="24dp" />
+        android:paddingBottom="88dp" />
 
     <LinearLayout
         android:id="@+id/emptyView"
@@ -33,7 +34,7 @@
                 android:layout_height="40dp"
                 android:layout_gravity="center"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_note"
+                android:src="@drawable/ic_book"
                 app:tint="?attr/colorPrimary" />
         </FrameLayout>
 
@@ -41,7 +42,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="@string/notes_empty_title"
+            android:text="@string/library_empty_title"
             android:textAppearance="@style/TextAppearance.Archeion.BookTitle"
             android:textSize="22sp" />
 
@@ -51,8 +52,33 @@
             android:layout_marginTop="8dp"
             android:gravity="center"
             android:maxWidth="320dp"
-            android:text="@string/notes_empty_body"
+            android:text="@string/library_empty_body"
             android:textAppearance="@style/TextAppearance.Archeion.Meta" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/emptyImport"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/import_books"
+            app:icon="@drawable/ic_add" />
     </LinearLayout>
 
-</FrameLayout>
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/importProgress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:indeterminate="true"
+        android:visibility="gone" />
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/importFab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:text="@string/action_import"
+        app:icon="@drawable/ic_add" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
