@@ -118,6 +118,45 @@ class DocxConverterTest {
     }
 
     @Test
+    fun wordPageBreaksBecomeOriginalPageNumbers() {
+        val body = "<w:p><w:r><w:t>Cover</w:t></w:r></w:p>" +
+            // Word laid out a new page here.
+            "<w:p><w:r><w:lastRenderedPageBreak/><w:t>Second page</w:t></w:r></w:p>" +
+            // A manual break, then Word's own rendered-break marker for the same page: one page.
+            "<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>" +
+            "<w:p><w:r><w:lastRenderedPageBreak/><w:t>Third page</w:t></w:r></w:p>" +
+            p("Chapter Two", "Heading1") +
+            "<w:p><w:r><w:lastRenderedPageBreak/><w:t>Fourth page</w:t></w:r></w:p>"
+
+        val book = docx(body).use { DocxConverter.convert(it) }
+
+        assertEquals(listOf("1", "2", "3", "4"), book.pageList.map { it.label })
+        assertEquals(
+            listOf("section-1.xhtml", "section-1.xhtml", "section-1.xhtml", "section-2.xhtml"),
+            book.pageList.map { it.path },
+        )
+        // Every marker exists as an anchor in its section, and the sections stay valid XHTML.
+        for (page in book.pageList) {
+            val html = book.sections.first { it.path == page.path }.html
+            assertTrue(html.contains("<a id=\"${page.fragment}\"></a>"))
+            Xml.parse(html.toByteArray())
+        }
+    }
+
+    @Test
+    fun noPageNumbersWithoutWordLayout() {
+        // Files not saved by Word have no rendered breaks: page numbers would be guesses.
+        val book = docx(p("one") + "<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>" + p("two")).use { DocxConverter.convert(it) }
+        assertTrue(book.pageList.isEmpty())
+    }
+
+    @Test
+    fun leadingHeadingDoesNotLeaveAnEmptySection() {
+        val book = docx(p("Title", "Heading1") + p("text")).use { DocxConverter.convert(it) }
+        assertEquals(1, book.sections.size)
+    }
+
+    @Test
     fun documentWithoutHeadingsIsOneSection() {
         val book = docx(p("just text")).use { DocxConverter.convert(it) }
         assertEquals(1, book.sections.size)

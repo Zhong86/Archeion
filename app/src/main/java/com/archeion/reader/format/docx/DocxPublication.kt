@@ -23,6 +23,7 @@ class DocxPublication private constructor(
     override val title = book.title ?: fallbackTitle
     override val spine = book.sections.map { it.path }
     override val toc = book.toc
+    override val pageList = book.pageList
 
     override fun read(path: String): ByteArray? = sections[path] ?: zip.bytes(path)
 

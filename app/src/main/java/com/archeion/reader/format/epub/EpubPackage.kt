@@ -1,5 +1,6 @@
 package com.archeion.reader.format.epub
 
+import com.archeion.reader.format.web.PageTarget
 import com.archeion.reader.format.web.ResourcePaths
 import com.archeion.reader.format.web.TocEntry
 import com.archeion.reader.format.web.Xml
@@ -24,6 +25,7 @@ class EpubPackage(
     val spine: List<String>,
     val toc: List<TocEntry>,
     val coverPath: String?,
+    val pageList: List<PageTarget> = emptyList(),
 ) {
     private val byPath = manifest.values.associateBy { it.path }
 
@@ -62,11 +64,12 @@ class EpubPackage(
                     spineElement?.children("itemref").orEmpty().mapNotNull { manifest[it.attr("idref")]?.path }
                 }
 
-            val toc = navToc(zip, manifest.values)
-                ?: ncxToc(zip, spineElement?.attr("toc")?.let { manifest[it] } ?: manifest.values.firstOrNull { it.mediaType == "application/x-dtbncx+xml" })
-                ?: emptyList()
+            val ncx = spineElement?.attr("toc")?.let { manifest[it] }
+                ?: manifest.values.firstOrNull { it.mediaType == "application/x-dtbncx+xml" }
+            val toc = navToc(zip, manifest.values) ?: ncxToc(zip, ncx) ?: emptyList()
+            val pageList = navPageList(zip, manifest.values) ?: ncxPageList(zip, ncx) ?: emptyList()
 
-            return EpubPackage(title, author, manifest, spine, toc, coverPath(metadata, manifest))
+            return EpubPackage(title, author, manifest, spine, toc, coverPath(metadata, manifest), pageList)
         }
 
         private fun rootFile(zip: ZipFile): String {
@@ -116,6 +119,33 @@ class EpubPackage(
             }
             tocNav.child("ol")?.let { walk(it, 0) }
             return entries.ifEmpty { null }
+        }
+
+        /** EPUB 3 page list: the print edition's page numbers, as a nav of links. */
+        private fun navPageList(zip: ZipFile, items: Collection<ManifestItem>): List<PageTarget>? {
+            val nav = items.firstOrNull { "nav" in it.properties } ?: return null
+            val root = runCatching { Xml.parseXhtml(zip.bytes(nav.path) ?: return null) }.getOrNull()
+                ?: return null
+            val pages = root.descendants("nav")
+                .firstOrNull { it.attr("type")?.split(' ')?.contains("page-list") == true } ?: return null
+            return pages.descendants("a").mapNotNull { a ->
+                val href = a.attr("href") ?: return@mapNotNull null
+                val label = a.text().ifBlank { return@mapNotNull null }
+                PageTarget(label, ResourcePaths.resolve(nav.path, href), ResourcePaths.fragment(href))
+            }.ifEmpty { null }
+        }
+
+        /** EPUB 2 page list, from the NCX. */
+        private fun ncxPageList(zip: ZipFile, ncx: ManifestItem?): List<PageTarget>? {
+            ncx ?: return null
+            val root = runCatching { Xml.parse(zip.bytes(ncx.path) ?: return null) }.getOrNull()
+                ?: return null
+            return root.child("pageList")?.children("pageTarget").orEmpty().mapNotNull { target ->
+                val src = target.child("content")?.attr("src") ?: return@mapNotNull null
+                val label = target.child("navLabel")?.child("text")?.text()?.ifBlank { null }
+                    ?: target.attr("value") ?: return@mapNotNull null
+                PageTarget(label, ResourcePaths.resolve(ncx.path, src), ResourcePaths.fragment(src))
+            }.ifEmpty { null }
         }
 
         /** EPUB 2 NCX table of contents. */

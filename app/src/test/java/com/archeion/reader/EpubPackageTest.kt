@@ -1,6 +1,7 @@
 package com.archeion.reader
 
 import com.archeion.reader.format.epub.EpubPackage
+import com.archeion.reader.format.web.PageTarget
 import com.archeion.reader.format.web.ResourcePaths
 import com.archeion.reader.ui.reader.web.PublicationServer
 import java.util.zip.ZipEntry
@@ -94,6 +95,59 @@ class EpubPackageTest {
         assertEquals("part-b", pkg.toc[1].fragment)
         assertEquals(1, pkg.toc[1].depth)
         assertEquals("application/xhtml+xml", pkg.mediaType("OEBPS/text/ch2.xhtml"))
+    }
+
+    @Test
+    fun readsPageListFromNavAndNcx() {
+        val opf3 = "OEBPS/content.opf" to """
+            <package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata/>
+              <manifest>
+                <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+                <item id="c1" href="c1.xhtml" media-type="application/xhtml+xml"/>
+              </manifest>
+              <spine><itemref idref="c1"/></spine>
+            </package>
+        """.trimIndent()
+        val nav = "OEBPS/nav.xhtml" to """
+            <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><body>
+              <nav epub:type="toc"><ol><li><a href="c1.xhtml">One</a></li></ol></nav>
+              <nav epub:type="page-list" hidden=""><ol>
+                <li><a href="c1.xhtml#page9">9</a></li>
+                <li><a href="c1.xhtml#page10">10</a></li>
+              </ol></nav>
+            </body></html>
+        """.trimIndent()
+        val pkg3 = epub(container, opf3, nav).use { EpubPackage.read(it) }
+        assertEquals(
+            listOf(PageTarget("9", "OEBPS/c1.xhtml", "page9"), PageTarget("10", "OEBPS/c1.xhtml", "page10")),
+            pkg3.pageList,
+        )
+        // The page list must not leak into the table of contents.
+        assertEquals(listOf("One"), pkg3.toc.map { it.title })
+    }
+
+    @Test
+    fun readsPageListFromNcx() {
+        val opf = "OEBPS/content.opf" to """
+            <package xmlns="http://www.idpf.org/2007/opf" version="2.0"><metadata/>
+              <manifest>
+                <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
+                <item id="a" href="a.html" media-type="application/xhtml+xml"/>
+              </manifest>
+              <spine toc="ncx"><itemref idref="a"/></spine>
+            </package>
+        """.trimIndent()
+        val ncx = "OEBPS/toc.ncx" to """
+            <ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
+              <navMap><navPoint id="n"><navLabel><text>A</text></navLabel><content src="a.html"/></navPoint></navMap>
+              <pageList>
+                <pageTarget id="p1" type="normal" value="1"><navLabel><text>1</text></navLabel><content src="a.html#pg1"/></pageTarget>
+                <pageTarget id="p2" type="front" value="2"><content src="a.html#pg2"/></pageTarget>
+              </pageList>
+            </ncx>
+        """.trimIndent()
+        val pkg = epub(container, opf, ncx).use { EpubPackage.read(it) }
+        assertEquals(listOf("1" to "pg1", "2" to "pg2"), pkg.pageList.map { it.label to it.fragment })
     }
 
     @Test

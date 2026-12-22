@@ -9,9 +9,8 @@ import androidx.fragment.app.Fragment
 import com.archeion.reader.ArcheionApp
 import com.archeion.reader.R
 import com.archeion.reader.databinding.FragmentSettingsBinding
-import com.archeion.reader.ui.reader.ReaderDialogs
 
-/** The Settings tab: app theme, reading defaults and about. */
+/** The Settings tab: app theme and about. Reading settings live in the book's own sheet. */
 class SettingsFragment : Fragment() {
 
     private var _binding: FragmentSettingsBinding? = null
@@ -34,10 +33,6 @@ class SettingsFragment : Fragment() {
             val mode = modes.entries.firstOrNull { it.value in ids }?.key ?: return@setOnCheckedStateChangeListener
             container.appTheme.setMode(mode)
         }
-
-        // The section heading already names this card, so the sheet's own title isn't needed.
-        binding.readingSettings.sheetTitle.visibility = View.GONE
-        ReaderDialogs.bindSettings(binding.readingSettings, container.readerSettings)
 
         val version = runCatching {
             requireContext().packageManager.getPackageInfo(requireContext().packageName, 0).versionName

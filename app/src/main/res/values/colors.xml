@@ -32,5 +32,4 @@
 
     <!-- Reader chrome -->
     <color name="pdf_backdrop">#ECE6F5</color>
-    <color name="reader_bar">#F2FFFFFF</color>
 </resources>

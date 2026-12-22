@@ -1,32 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Laid out like the PDF reader: the page sits on a backdrop, with a page pill below it. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/pdf_backdrop">
 
-    <WebView
-        android:id="@+id/webView"
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/pageCard"
+        style="@style/Widget.Material3.CardView.Outlined"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:layout_marginLeft="12dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginRight="12dp"
+        android:layout_marginBottom="56dp"
+        app:cardCornerRadius="12dp"
+        app:strokeColor="?attr/colorOutlineVariant">
+
+        <WebView
+            android:id="@+id/webView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </com.google.android.material.card.MaterialCardView>
 
     <TextView
         android:id="@+id/indicator"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_marginEnd="12dp"
-        android:layout_marginBottom="6dp"
-        android:alpha="0.7"
-        android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="14dp"
+        android:background="@drawable/bg_pill"
+        android:elevation="2dp"
+        android:paddingLeft="12dp"
+        android:paddingTop="4dp"
+        android:paddingRight="12dp"
+        android:paddingBottom="4dp"
+        android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+        android:textColor="?attr/colorOnPrimaryContainer" />
 
-    <!-- Shown while text is selected. -->
+    <!-- Shown while text is selected, above the page pill. -->
     <LinearLayout
         android:id="@+id/selectionBar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="28dp"
+        android:layout_marginBottom="68dp"
         android:orientation="horizontal"
         android:visibility="gone">
 

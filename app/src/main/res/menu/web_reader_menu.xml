@@ -17,6 +17,11 @@
         android:title="@string/action_settings"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/action_go_to_page"
+        android:title="@string/action_go_to_page"
+        android:visible="false"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_notes"
         android:title="@string/action_notes"
         app:showAsAction="never" />

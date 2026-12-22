@@ -16,6 +16,7 @@ class EpubPublication private constructor(
     override val title = pkg.title ?: fallbackTitle
     override val spine get() = pkg.spine
     override val toc get() = pkg.toc
+    override val pageList get() = pkg.pageList
 
     override fun read(path: String): ByteArray? = zip.bytes(path)
 

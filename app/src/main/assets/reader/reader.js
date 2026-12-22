@@ -27,7 +27,32 @@
     function show(page) {
         state.page = Math.max(0, Math.min(page, state.count - 1));
         scroller().scrollLeft = state.page * pageWidth();
-        if (bridge && state.ready) bridge.onPageChanged(state.page, state.count);
+        if (bridge && state.ready) bridge.onPageChanged(state.page, state.count, originalPage());
+    }
+
+    // --- Original page numbers --------------------------------------------------------
+    // The app passes this chapter's page markers (from the book's page list) and the page
+    // carried in from the previous chapter. The original page shown is the last one that
+    // began on or before the current screen page.
+
+    var pageMarkers = [];
+    var carriedPage = '';
+
+    function setPageMarkers(markers, carried) {
+        pageMarkers = markers || [];
+        carriedPage = carried || '';
+        if (bridge && state.ready) bridge.onPageChanged(state.page, state.count, originalPage());
+    }
+
+    function originalPage() {
+        var label = carriedPage;
+        for (var i = 0; i < pageMarkers.length; i++) {
+            var el = document.getElementById(pageMarkers[i].id);
+            if (!el) continue;
+            if (pageOfElement(el) <= state.page) label = pageMarkers[i].label;
+            else break;
+        }
+        return label;
     }
 
     function progression() {
@@ -236,7 +261,7 @@
         }, 150);
     });
 
-    // Taps: left third back, right third forward, middle toggles the app's controls.
+    // Taps: left third back, right third forward.
     document.addEventListener('click', function (e) {
         if (e.defaultPrevented) return;
         var target = e.target;
@@ -251,7 +276,6 @@
         var x = e.clientX / pageWidth();
         if (x < 0.3) prev();
         else if (x > 0.7) next();
-        else if (bridge) bridge.toggleControls();
     });
 
     var touchStart = null;
@@ -299,6 +323,7 @@
         goToProgression: goToProgression,
         goToId: goToId,
         setStyle: setStyle,
+        setPageMarkers: setPageMarkers,
         progression: progression,
         addHighlights: addHighlights,
         removeHighlight: removeHighlight,

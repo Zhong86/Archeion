@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.os.Bundle
+import android.text.InputType
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -14,6 +15,8 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -28,6 +31,7 @@ import com.archeion.reader.domain.Book
 import com.archeion.reader.domain.Highlight
 import com.archeion.reader.domain.Locator
 import com.archeion.reader.domain.ReaderSettings
+import com.archeion.reader.format.web.PageNumbers
 import com.archeion.reader.format.web.WebPublication
 import com.archeion.reader.ui.reader.ReaderDialogs
 import com.archeion.reader.ui.notes.NoteEditor
@@ -53,6 +57,9 @@ class WebReaderActivity : AppCompatActivity() {
     private var chapter = 0
     private var page = 0
     private var pageCount = 1
+
+    /** The original (printed) page on screen, when the book has a page list. */
+    private var originalPage: String? = null
     private var chapterReady = false
 
     /** Highlights of the chapter on screen, by id. */
@@ -63,7 +70,6 @@ class WebReaderActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityWebReaderBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        supportActionBar?.hide()
         configureWebView()
         binding.highlightButton.setOnClickListener { highlightSelection(withNote = false) }
         binding.addNoteButton.setOnClickListener { highlightSelection(withNote = true) }
@@ -124,6 +130,7 @@ class WebReaderActivity : AppCompatActivity() {
             "<script type=\"text/javascript\">window.ARCHEION_STYLE=${settings.toStyleJson()};</script>"
         }
         title = opened.title
+        invalidateOptionsMenu()
         container.books.markOpened(loaded.id)
 
         // Opened from the Notes page: go to that note instead of the last reading position.
@@ -159,6 +166,7 @@ class WebReaderActivity : AppCompatActivity() {
         chapter = index
         page = 0
         pageCount = 1
+        originalPage = null
         chapterReady = false
         chapterHighlights = emptyMap()
         binding.selectionBar.visibility = View.GONE
@@ -170,6 +178,7 @@ class WebReaderActivity : AppCompatActivity() {
     private fun onChapterReady() {
         chapterReady = true
         binding.loading.visibility = View.GONE
+        sendPageMarkers()
         refreshChapterHighlights()
     }
 
@@ -231,21 +240,32 @@ class WebReaderActivity : AppCompatActivity() {
     }
 
     private fun applySettings(settings: ReaderSettings) {
-        binding.root.setBackgroundColor(settings.theme.background)
+        // The page card takes the reading theme; the frame around it keeps the app's colours.
+        binding.pageCard.setCardBackgroundColor(settings.theme.background)
         binding.webView.setBackgroundColor(settings.theme.background)
-        binding.indicator.setTextColor(settings.theme.foreground)
         if (chapterReady) runJs("archeion.setStyle(${settings.toStyleJson()})")
     }
 
-    private fun updateIndicator() {
-        val total = publication?.spine?.size ?: return
-        binding.indicator.text =
-            getString(R.string.chapter_indicator, chapter + 1, total, page + 1, pageCount)
+    /** Tells reader.js where this chapter's original pages begin, so it can report them. */
+    private fun sendPageMarkers() {
+        val pub = publication ?: return
+        if (pub.pageList.isEmpty()) return
+        val path = pub.spine.getOrNull(chapter) ?: return
+        val markers = PageNumbers.inDocument(pub.pageList, path).filter { it.fragment != null }
+            .joinToString(",", "[", "]") { """{"id":${jsString(it.fragment!!)},"label":${jsString(it.label)}}""" }
+        val carried = PageNumbers.carriedInto(pub.pageList, pub.spine, chapter).orEmpty()
+        runJs("archeion.setPageMarkers($markers,${jsString(carried)})")
     }
 
-    private fun toggleControls() {
-        val bar = supportActionBar ?: return
-        if (bar.isShowing) bar.hide() else bar.show()
+    private fun updateIndicator() {
+        val pub = publication ?: return
+        val total = pub.spine.size
+        val printed = originalPage
+        binding.indicator.text = if (printed != null && pub.pageList.isNotEmpty()) {
+            getString(R.string.original_page_indicator, printed, pub.pageList.last().label, chapter + 1, total)
+        } else {
+            getString(R.string.chapter_indicator, chapter + 1, total, page + 1, pageCount)
+        }
     }
 
     private fun chapterTitle(index: Int): String {
@@ -262,14 +282,18 @@ class WebReaderActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.no_contents, Toast.LENGTH_SHORT).show()
             return
         }
-        val labels = pub.toc.map { "    ".repeat(it.depth.coerceAtMost(4)) + it.title }.toTypedArray()
+        // With original page numbers, each entry shows the page it starts on, as in a print contents page.
+        val labels = pub.toc.map { entry ->
+            val title = "    ".repeat(entry.depth.coerceAtMost(4)) + entry.title
+            PageNumbers.forEntry(pub.pageList, pub.spine, entry)
+                ?.let { getString(R.string.contents_entry_page, title, it) } ?: title
+        }.toTypedArray()
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.action_contents)
             .setItems(labels) { _, which ->
                 val entry = pub.toc[which]
                 val index = pub.spine.indexOf(entry.path)
                 if (index >= 0) openChapter(index, 0f, entry.fragment)
-                supportActionBar?.hide()
             }
             .show()
     }
@@ -278,7 +302,8 @@ class WebReaderActivity : AppCompatActivity() {
         val id = book?.id ?: return
         val locator = currentLocator() ?: return
         val percent = (locator.progression * 100).toInt()
-        val label = getString(R.string.bookmark_chapter, chapterTitle(chapter), percent)
+        val label = originalPage?.let { getString(R.string.bookmark_original_page, chapterTitle(chapter), it) }
+            ?: getString(R.string.bookmark_chapter, chapterTitle(chapter), percent)
         lifecycleScope.launch {
             container.annotations.addBookmark(id, locator, label)
             Toast.makeText(this@WebReaderActivity, R.string.bookmark_added, Toast.LENGTH_SHORT).show()
@@ -292,7 +317,6 @@ class WebReaderActivity : AppCompatActivity() {
             ReaderDialogs.bookmarks(
                 this@WebReaderActivity, list,
                 onOpen = { b ->
-                    supportActionBar?.hide()
                     indexOf(b.locator)?.let { openChapter(it, b.locator.progression) }
                 },
                 onDelete = { b -> lifecycleScope.launch { container.annotations.deleteBookmark(b.id) } },
@@ -305,7 +329,6 @@ class WebReaderActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val list = container.annotations.highlights(id)
             ReaderDialogs.highlights(this@WebReaderActivity, list) { h ->
-                supportActionBar?.hide()
                 showHighlight(h)
             }
         }
@@ -394,9 +417,49 @@ class WebReaderActivity : AppCompatActivity() {
         return true
     }
 
+    /** "Go to page" only makes sense for books that carry their original page numbers. */
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        menu.findItem(R.id.action_go_to_page)?.isVisible = publication?.pageList?.isNotEmpty() == true
+        return super.onPrepareOptionsMenu(menu)
+    }
+
+    private fun showGoToPage() {
+        val pub = publication ?: return
+        val first = pub.pageList.firstOrNull()?.label ?: return
+        val last = pub.pageList.last().label
+        val input = EditText(this).apply {
+            hint = getString(R.string.go_to_page_hint, first, last)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            setSingleLine()
+            originalPage?.let { setText(it); selectAll() }
+        }
+        val frame = FrameLayout(this).apply {
+            val pad = (24 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad / 2, pad, 0)
+            addView(input)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.action_go_to_page)
+            .setView(frame)
+            .setPositiveButton(R.string.go_to) { _, _ ->
+                val typed = input.text.toString()
+                val target = PageNumbers.find(pub.pageList, typed)
+                val index = target?.let { pub.spine.indexOf(it.path) } ?: -1
+                if (target == null || index < 0) {
+                    Toast.makeText(this, getString(R.string.go_to_page_missing, typed), Toast.LENGTH_SHORT).show()
+                } else {
+                    openChapter(index, 0f, target.fragment)
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+        input.requestFocus()
+    }
+
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.action_contents -> showContents()
+            R.id.action_go_to_page -> showGoToPage()
             R.id.action_add_bookmark -> addBookmark()
             R.id.action_bookmarks -> showBookmarks()
             R.id.action_highlights -> showHighlights()
@@ -434,16 +497,16 @@ class WebReaderActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun onPageChanged(page: Int, count: Int) = runOnUiThread { onPage(page, count) }
+        fun onPageChanged(page: Int, count: Int, original: String) = runOnUiThread {
+            originalPage = original.ifEmpty { null }
+            onPage(page, count)
+        }
 
         @JavascriptInterface
         fun nextChapter() = runOnUiThread { openChapter(chapter + 1, 0f) }
 
         @JavascriptInterface
         fun previousChapter() = runOnUiThread { openChapter(chapter - 1, 1f) }
-
-        @JavascriptInterface
-        fun toggleControls() = runOnUiThread { this@WebReaderActivity.toggleControls() }
 
         @JavascriptInterface
         fun onSelectionChanged(hasSelection: Boolean) = runOnUiThread {

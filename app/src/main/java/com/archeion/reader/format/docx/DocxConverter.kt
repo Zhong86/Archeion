@@ -1,6 +1,7 @@
 package com.archeion.reader.format.docx
 
 import com.archeion.reader.format.epub.bytes
+import com.archeion.reader.format.web.PageTarget
 import com.archeion.reader.format.web.ResourcePaths
 import com.archeion.reader.format.web.TocEntry
 import com.archeion.reader.format.web.Xml
@@ -22,6 +23,8 @@ class DocxBook(
     val author: String?,
     val sections: List<DocxSection>,
     val toc: List<TocEntry>,
+    /** Word's page numbers, from where it last laid the document out; empty if unknown. */
+    val pageList: List<PageTarget> = emptyList(),
 )
 
 /**
@@ -49,9 +52,17 @@ class DocxConverter private constructor(private val zip: ZipFile) {
     private var tableDepth = 0
     private var headingCounter = 0
 
+    // Original pages: Word records a lastRenderedPageBreak wherever a page began when it last
+    // laid the document out. Each one becomes an anchor the reader can find.
+    private val pages = ArrayList<PageTarget>()
+    private var sawRenderedBreak = false
+    private var textSinceBreak = true
+    private var explicitBreakPending = false
+
     private fun convert(): DocxBook {
         val document = zip.bytes(DOCUMENT)?.let { Xml.parse(it) } ?: throw IOException("Missing $DOCUMENT")
         val body = document.child("body") ?: throw IOException("Document has no body")
+        current.append(pageMarker(explicit = false))
         blocks(body)
         closeLists()
         finishSection()
@@ -68,7 +79,7 @@ class DocxConverter private constructor(private val zip: ZipFile) {
         val toc = headings.filter { it.level <= 3 }.map {
             TocEntry(it.title, sectionPath(it.section), it.id, it.level - 1)
         }
-        return DocxBook(title, author, docs, toc)
+        return DocxBook(title, author, docs, toc, if (sawRenderedBreak) pages else emptyList())
     }
 
     // --- Block level ----------------------------------------------------------------------
@@ -92,12 +103,14 @@ class DocxConverter private constructor(private val zip: ZipFile) {
         val level = headingLevel(pPr)
         val numPr = pPr?.child("numPr")
 
-        if (level == 1 && tableDepth == 0 && current.isNotBlank()) {
+        // Page anchors alone don't make a section worth keeping; the heading joins them.
+        if (level == 1 && tableDepth == 0 && current.replace(PAGE_ANCHOR, "").isNotBlank()) {
             closeLists()
             finishSection()
         }
 
-        val content = inline(p)
+        val breakBefore = if (toggled(pPr?.child("pageBreakBefore"))) pageMarker(explicit = true) else ""
+        val content = breakBefore + inline(p)
         val align = when (pPr?.child("jc")?.attr("val")) {
             "center" -> "center"
             "right", "end" -> "right"
@@ -198,9 +211,17 @@ class DocxConverter private constructor(private val zip: ZipFile) {
         val text = StringBuilder()
         for (e in r.childElements()) {
             when (e.local) {
-                "t" -> text.append(escape(e.textContent.orEmpty()))
+                "t" -> {
+                    val value = e.textContent.orEmpty()
+                    if (value.isNotBlank()) textSinceBreak = true
+                    text.append(escape(value))
+                }
                 "tab" -> text.append("&#8195;")
-                "br", "cr" -> if (e.attr("type") != "page") text.append("<br/>")
+                "br", "cr" -> text.append(if (e.attr("type") == "page") pageMarker(explicit = true) else "<br/>")
+                "lastRenderedPageBreak" -> {
+                    sawRenderedBreak = true
+                    text.append(pageMarker(explicit = false))
+                }
                 "noBreakHyphen" -> text.append("&#8209;")
                 "softHyphen" -> text.append("&#173;")
                 "drawing" -> image(e.descendants("blip").firstOrNull()?.attr("embed"), e)?.let { text.append(it) }
@@ -238,6 +259,23 @@ class DocxConverter private constructor(private val zip: ZipFile) {
         val widthPx = drawing?.descendants("extent")?.firstOrNull()?.attr("cx")?.toLongOrNull()?.div(9525)
         val style = widthPx?.takeIf { it > 0 }?.let { " style=\"width:${it}px\"" }.orEmpty()
         return "<img src=\"${escape(src)}\" alt=\"\"$style/>"
+    }
+
+    /**
+     * Starts the next original page here and returns its anchor. Word often marks a manual
+     * page break twice (the break, then a rendered break before the next text); that's one page.
+     */
+    private fun pageMarker(explicit: Boolean): String {
+        if (!explicit && explicitBreakPending && !textSinceBreak) {
+            explicitBreakPending = false
+            return ""
+        }
+        val number = pages.size + 1
+        val id = "arch-page-$number"
+        pages += PageTarget(number.toString(), sectionPath(sections.size), id)
+        explicitBreakPending = explicit
+        textSinceBreak = false
+        return "<a id=\"$id\"></a>"
     }
 
     private fun toggled(e: Element?): Boolean =
@@ -330,6 +368,7 @@ class DocxConverter private constructor(private val zip: ZipFile) {
         private val ANCHOR = Regex("@@anchor:(.*?)@@")
         private val HEADING_NAME = Regex("heading\\s*([1-9])")
         private val HEX_COLOR = Regex("[0-9A-Fa-f]{6}")
+        private val PAGE_ANCHOR = Regex("<a id=\"arch-page-\\d+\"></a>")
 
         private const val STYLE =
             "body{font-family:serif;line-height:1.5}" +

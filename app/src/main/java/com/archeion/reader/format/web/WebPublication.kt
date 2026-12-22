@@ -6,6 +6,12 @@ import java.net.URLDecoder
 class TocEntry(val title: String, val path: String, val fragment: String?, val depth: Int)
 
 /**
+ * Where a page of the original (printed or laid-out) book starts: [label] is its page number
+ * as printed, such as "10" or "xii", and [fragment] the id of the marker in [path].
+ */
+data class PageTarget(val label: String, val path: String, val fragment: String?)
+
+/**
  * A book that is shown as a sequence of (X)HTML documents in the WebView reader.
  * EPUB is the native case; DOCX is converted into this shape.
  */
@@ -16,6 +22,9 @@ interface WebPublication : Closeable {
     val spine: List<String>
 
     val toc: List<TocEntry>
+
+    /** The original page numbers, in reading order; empty when the book doesn't have them. */
+    val pageList: List<PageTarget> get() = emptyList()
 
     /** Bytes of the resource at [path], or null if there is none. */
     fun read(path: String): ByteArray?

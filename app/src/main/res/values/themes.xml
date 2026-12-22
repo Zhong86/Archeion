@@ -52,17 +52,6 @@
         <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Material3.Corner.ExtraLarge</item>
     </style>
 
-    <!-- The action bar floats over the page so showing it doesn't re-paginate the book. -->
-    <style name="Theme.Archeion.Reader">
-        <item name="windowActionBarOverlay">true</item>
-        <item name="actionBarStyle">@style/Widget.Archeion.ActionBar.Reader</item>
-    </style>
-
-    <style name="Widget.Archeion.ActionBar.Reader">
-        <item name="background">@color/reader_bar</item>
-        <item name="elevation">2dp</item>
-    </style>
-
     <!-- Book titles use the system serif; everything else stays sans-serif. -->
     <style name="TextAppearance.Archeion.BookTitle" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:fontFamily">serif</item>

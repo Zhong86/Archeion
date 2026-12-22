@@ -67,36 +67,6 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Reading defaults: the same controls as the in-book sheet. -->
-        <TextView
-            style="@style/Widget.Archeion.SettingsSection"
-            android:text="@string/settings_reading" />
-
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.Archeion.SettingsCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingLeft="24dp"
-                    android:paddingTop="16dp"
-                    android:paddingRight="24dp"
-                    android:text="@string/settings_reading_hint"
-                    android:textAppearance="@style/TextAppearance.Archeion.Meta" />
-
-                <include
-                    android:id="@+id/readingSettings"
-                    layout="@layout/dialog_reader_settings" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
         <!-- About -->
         <TextView
             style="@style/Widget.Archeion.SettingsSection"
