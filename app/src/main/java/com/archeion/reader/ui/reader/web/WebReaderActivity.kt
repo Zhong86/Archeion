@@ -55,6 +55,12 @@ class WebReaderActivity : AppCompatActivity() {
     private var publication: WebPublication? = null
     private var server: PublicationServer? = null
 
+    /** Counts every chapter's pages for the whole-book "page / total"; see [PageCounter]. */
+    private var counter: PageCounter? = null
+
+    /** Pages in each chapter at the current size and settings, once counted. */
+    private var chapterCounts: IntArray? = null
+
     private var chapter = 0
     private var page = 0
     private var pageCount = 1
@@ -75,6 +81,14 @@ class WebReaderActivity : AppCompatActivity() {
         binding = ActivityWebReaderBinding.inflate(layoutInflater)
         setContentView(binding.root)
         configureWebView()
+        counter = PageCounter(binding.counterView, getSharedPreferences(PAGE_COUNTS, MODE_PRIVATE)) {
+            chapterCounts = it
+            updateIndicator()
+        }
+        // Rotation or a new window size changes how many pages there are: count again.
+        binding.webView.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
+            if (r - l != or - ol || b - t != ob - ot) countPages()
+        }
         binding.highlightButton.setOnClickListener { highlightSelection(withNote = false) }
         binding.addNoteButton.setOnClickListener { highlightSelection(withNote = true) }
 
@@ -136,6 +150,7 @@ class WebReaderActivity : AppCompatActivity() {
         title = opened.title
         invalidateOptionsMenu()
         container.books.markOpened(loaded.id)
+        binding.webView.post { countPages() }
 
         // Opened from the Notes page: go to that note instead of the last reading position.
         val target = intent.getLongExtra(ReaderLauncher.EXTRA_HIGHLIGHT_ID, -1).takeIf { it > 0 }
@@ -151,6 +166,7 @@ class WebReaderActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        countPages()
         // Notes may have been edited or deleted on the Notes page meanwhile.
         if (chapterReady) refreshChapterHighlights()
     }
@@ -249,6 +265,22 @@ class WebReaderActivity : AppCompatActivity() {
         binding.pageCard.setCardBackgroundColor(settings.theme.background)
         binding.webView.setBackgroundColor(settings.theme.background)
         if (chapterReady) runJs("archeion.setStyle(${settings.toStyleJson()})")
+        countPages()
+    }
+
+    /**
+     * Starts (or reuses saved) page counts for the current size and settings. Books that carry
+     * their original page numbers use those instead, so they need no counting.
+     */
+    private fun countPages() {
+        val pub = publication ?: return
+        val srv = server ?: return
+        val id = book?.id ?: return
+        if (pub.pageList.isNotEmpty()) return
+        val width = binding.webView.width
+        val height = binding.webView.height
+        if (width == 0 || height == 0) return
+        counter?.start(srv, pub.spine, id, "${settings.toStyleJson()}|${width}x$height")
     }
 
     /**
@@ -275,15 +307,23 @@ class WebReaderActivity : AppCompatActivity() {
     private fun markerJson(id: String?, label: String) =
         """{"id":${id?.let { jsString(it) } ?: "null"},"label":${jsString(label)}}"""
 
+    /** Middle: where you are in the whole book. Right: the chapter and its page. */
     private fun updateIndicator() {
         val pub = publication ?: return
-        val printed = originalPage
-        val position = if (printed != null && pub.pageList.isNotEmpty()) {
-            getString(R.string.original_page_indicator, printed, pub.pageList.last().label)
-        } else {
-            getString(R.string.page_indicator, page + 1, pageCount)
+        val counts = chapterCounts
+        binding.indicator.text = when {
+            pub.pageList.isNotEmpty() ->
+                getString(R.string.book_page_indicator, originalPage ?: "–", pub.pageList.last().label)
+            counts != null && counts.size == pub.spine.size -> {
+                // This chapter's live count wins over the saved one if they ever differ.
+                val before = counts.take(chapter).sum()
+                val total = counts.sum() - counts[chapter] + pageCount
+                getString(R.string.book_page_indicator, (before + page + 1).toString(), total.toString())
+            }
+            else -> getString(R.string.counting_pages)
         }
-        binding.indicator.text = currentSection?.let { getString(R.string.position_with_section, position, it) } ?: position
+        binding.chapterInfo.text = currentSection?.let { getString(R.string.chapter_position, it, page + 1, pageCount) }
+            ?: getString(R.string.page_indicator, page + 1, pageCount)
     }
 
     /** The contents section for document [index]: live where you are, else the best guess. */
@@ -492,6 +532,7 @@ class WebReaderActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        counter?.stop()
         val id = book?.id ?: return
         val locator = currentLocator() ?: return
         val total = publication?.spine?.size ?: return
@@ -502,6 +543,7 @@ class WebReaderActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        counter?.destroy()
         binding.webView.destroy()
         super.onDestroy()
         val pub = publication ?: return
@@ -545,6 +587,8 @@ class WebReaderActivity : AppCompatActivity() {
     }
 
     companion object {
+        private const val PAGE_COUNTS = "page_counts"
+
         private fun jsString(value: String) =
             "'" + value.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n") + "'"
     }

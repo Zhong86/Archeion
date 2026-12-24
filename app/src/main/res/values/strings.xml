@@ -61,8 +61,9 @@
     <string name="page_indicator">%1$d / %2$d</string>
     <string name="action_contents">Contents</string>
     <string name="no_contents">This book has no table of contents</string>
-    <string name="original_page_indicator">Page %1$s of %2$s</string>
-    <string name="position_with_section">%1$s · %2$s</string>
+    <string name="book_page_indicator">%1$s / %2$s</string>
+    <string name="counting_pages">Counting pages…</string>
+    <string name="chapter_position">%1$s · %2$d/%3$d</string>
     <string name="contents_entry_page">%1$s · p. %2$s</string>
     <string name="bookmark_original_page">%1$s · p. %2$s</string>
     <string name="action_go_to_page">Go to page</string>
