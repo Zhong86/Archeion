@@ -10,3 +10,8 @@
 .cxx/
 *.apk
 *.aab
+
+# Release signing secrets
+/keystore.properties
+*.jks
+*.keystore

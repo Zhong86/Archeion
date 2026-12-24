@@ -14,6 +14,21 @@ An offline e-book reader for Android 7.0+ (API 24) that reads **EPUB**, **PDF** 
 Unit tests: `./gradlew :app:testDebugUnitTest`. Lint (flags APIs newer than Android 7):
 `./gradlew :app:lintDebug`.
 
+## Releases (Obtainium)
+
+Install and update through [Obtainium](https://github.com/ImranR98/Obtainium) by adding
+`https://github.com/Zhong86/Archeion`. Each GitHub release carries a signed APK.
+
+To make a release:
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Build: `./gradlew assembleRelease` (signed with the key named in `keystore.properties`).
+3. Publish, tagging with the same version:
+   `gh release create v0.2.0 app/build/outputs/apk/release/app-release.apk#archeion-0.2.0.apk`
+
+Release signing needs `keystore.properties` and the keystore it names. Both stay out of git;
+keep them backed up together, because every update must be signed with the same key.
+
 ## How it is built
 
 | Layer | Where | Notes |
