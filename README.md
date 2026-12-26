@@ -1,67 +1,81 @@
-# Archeion
+<p align="center">
+  <img src="app/src/main/ic_launcher-playstore.png" width="120" alt="Archeion logo">
+</p>
 
-An offline e-book reader for Android 7.0+ (API 24) that reads **EPUB**, **PDF** and **DOCX**.
+<h1 align="center">Archeion</h1>
 
-## Open and run
+<p align="center">
+  A calm, private e-book reader for Android.<br>
+  Read EPUB, PDF and Word books, highlight what matters, and keep your notes in one place.
+</p>
 
-1. In Android Studio, choose **File › Open** and select this folder. Gradle syncs using the
-   wrapper (Gradle 9.9.4, Android Gradle Plugin 9.4.1, JDK 17+).
-2. Create an emulator with **API 24** (Android 7.0) in Device Manager, or plug in a device.
-3. Run the `app` configuration.
-4. Tap **Import** and pick EPUB, PDF or DOCX files. To get files onto an emulator, drag them
-   onto its window (they land in Downloads).
+<p align="center">
+  <a href="https://github.com/Zhong86/Archeion/releases/latest"><b>Download the latest version</b></a>
+  &nbsp;·&nbsp; Android 7.0 or newer &nbsp;·&nbsp; Free
+</p>
 
-Unit tests: `./gradlew :app:testDebugUnitTest`. Lint (flags APIs newer than Android 7):
-`./gradlew :app:lintDebug`.
+---
 
-## Releases (Obtainium)
+## Features
 
-Install and update through [Obtainium](https://github.com/ImranR98/Obtainium) by adding
-`https://github.com/Zhong86/Archeion`. Each GitHub release carries a signed APK.
+- **Read your books:** EPUB, PDF and Word (`.docx`) files, with their pictures and formatting.
+- **Highlight and take notes:** select any text, then highlight it or add a note to it.
+- **All your notes in one place:** the Notes tab gathers every note, grouped by book and
+  chapter, and **Show in book** takes you straight back to the page.
+- **Read like a real book:** turn pages, jump around with the table of contents, add bookmarks,
+  and see real page numbers when the book includes them.
+- **Make it comfortable:** change text size, margins and page colour (Light, Sepia or Dark),
+  and switch the app between light and dark mode.
+- **PDFs look like the original:** pinch to zoom, and select PDF text to highlight or note it.
+- **Pick up where you left off:** every book opens at the page you were on, and your library
+  shows how far you are.
+- **Private and offline:** no account, no internet, no ads, no tracking. Your books, highlights
+  and notes never leave your phone.
 
-To make a release:
+## Install
 
-1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
-2. Build: `./gradlew assembleRelease` (signed with the key named in `keystore.properties`).
-3. Publish, tagging with the same version:
-   `gh release create v0.2.0 app/build/outputs/apk/release/app-release.apk#archeion-0.2.0.apk`
+### Option 1: with Obtainium (recommended, keeps the app up to date)
 
-Release signing needs `keystore.properties` and the keystore it names. Both stay out of git;
-keep them backed up together, because every update must be signed with the same key.
+[Obtainium](https://github.com/ImranR98/Obtainium) installs apps straight from their
+GitHub page and tells you when there's a new version.
 
-## How it is built
+1. Install Obtainium on your phone.
+2. Open it, tap **Add App**, paste `https://github.com/Zhong86/Archeion` and tap **Add**.
+3. Tap **Install**. From now on, Obtainium lets you know when an update is ready.
 
-| Layer | Where | Notes |
-|---|---|---|
-| UI | `ui/library`, `ui/reader` | Views + ViewBinding, one activity per reader |
-| Domain | `domain` | `Book`, `Locator`, annotations, settings, `ImportBooks` |
-| Data | `data` | Plain SQLite (`ArcheionDb`), app-private files, SharedPreferences |
-| Formats | `format` | `BookParser` for metadata; `WebPublication` for HTML-rendered books |
+### Option 2: download the app file
 
-- **PDF** pages are drawn by the platform `PdfRenderer` (one thread per document) and shown in a
-  WebView (`assets/reader/pdf-viewer.*`) with Mozilla **pdf.js** laying the page's text over each
-  image as an invisible, selectable layer, so PDF text can be highlighted and noted like EPUB.
-  pdf.js 5.4.624's legacy build is vendored in `assets/reader/pdfjs/` (see its README); 6.x
-  needs Chrome 125, too new for Android 7. Pinch to zoom.
-- **EPUB** is read straight from the zip. Chapters are shown in a WebView fed by
-  `PublicationServer`, which answers every request from the book on a fixed https origin.
-  `assets/reader/reader.css` paginates with CSS columns, and `reader.js` handles taps
-  (left/right third turns the page, middle shows the menu), swipes, links and highlights.
-- **DOCX** is converted to XHTML sections (`DocxConverter`) and shown by the same reader.
+1. On your phone, open the
+   [latest release](https://github.com/Zhong86/Archeion/releases/latest) and tap the file
+   ending in `.apk` (for example `archeion-0.2.0.apk`).
+2. Open the downloaded file. If Android asks, allow your browser or Files app to install apps.
+3. Tap **Install**. If Google Play Protect says the app is unrecognised, tap
+   **More details › Install anyway** (Archeion isn't on the Play Store).
 
-## Android 7 constraints
+To update, install the newer file the same way. Your books and notes stay.
 
-- **Dependencies:** runtime dependencies are pinned in `gradle/libs.versions.toml`. Before bumping
-  one, check that its minSdk is still 24 or lower; the manifest merger fails the build if it isn't.
-- **reader.js:** this script has no build step. Keep it to what Chromium 119 supports, since
-  that is the newest WebView on Android 7.
-- **No network:** the app has no INTERNET permission, so books can't load remote content.
+## Getting started
 
-## Known limits
+1. In **Library**, tap **Import** and pick books from your phone.
+2. Tap a book to open it. Tap the left or right edge of the page, or swipe, to turn pages.
+3. To highlight or take a note, press and hold a word, adjust the selection, then tap
+   **Highlight** or **Add note**.
+4. Open the **Notes** tab to see, edit or delete your notes.
 
-- Scanned PDFs have no text layer, so their text can't be selected or noted. PDFs in Chinese,
-  Japanese or Korean may need pdf.js's CMap files, which aren't bundled yet.
-- DOCX covers common formatting only: no footnotes, text boxes, columns or page layout.
-  Legacy `.doc` is not supported.
-- Highlights are stored as text offsets within a chapter. Editing a book file
-  outside the app can shift them.
+## Good to know
+
+- **Archeion keeps its own copy of each book you import**, so the book still opens if you
+  move or delete the original file. Removing a book from the library deletes that copy only,
+  never your original.
+- **Uninstalling the app deletes your highlights and notes.** There's no backup or export yet.
+- **Scanned PDFs** (photos of pages) have no text to select, so they can be read but not
+  highlighted.
+- **Older Word files** (`.doc`) aren't supported. Save them as `.docx` first.
+- **Got a test version sent to you directly?** Uninstall it before installing from here.
+  Android won't update across the two, and uninstalling removes that version's notes.
+
+---
+
+Building Archeion yourself or making a release? See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+PDF text selection uses [pdf.js](https://github.com/mozilla/pdf.js) by Mozilla (Apache 2.0).
