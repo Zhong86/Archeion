@@ -24,13 +24,9 @@
   chapter, and **Show in book** takes you straight back to the page.
 - **Read like a real book:** turn pages, jump around with the table of contents, add bookmarks,
   and see real page numbers when the book includes them.
-- **Make it comfortable:** change text size, margins and page colour (Light, Sepia or Dark),
-  and switch the app between light and dark mode.
 - **PDFs look like the original:** pinch to zoom, and select PDF text to highlight or note it.
 - **Pick up where you left off:** every book opens at the page you were on, and your library
   shows how far you are.
-- **Private and offline:** no account, no internet, no ads, no tracking. Your books, highlights
-  and notes never leave your phone.
 
 ## Install
 
@@ -61,18 +57,6 @@ To update, install the newer file the same way. Your books and notes stay.
 3. To highlight or take a note, press and hold a word, adjust the selection, then tap
    **Highlight** or **Add note**.
 4. Open the **Notes** tab to see, edit or delete your notes.
-
-## Good to know
-
-- **Archeion keeps its own copy of each book you import**, so the book still opens if you
-  move or delete the original file. Removing a book from the library deletes that copy only,
-  never your original.
-- **Uninstalling the app deletes your highlights and notes.** There's no backup or export yet.
-- **Scanned PDFs** (photos of pages) have no text to select, so they can be read but not
-  highlighted.
-- **Older Word files** (`.doc`) aren't supported. Save them as `.docx` first.
-- **Got a test version sent to you directly?** Uninstall it before installing from here.
-  Android won't update across the two, and uninstalling removes that version's notes.
 
 ---
 
